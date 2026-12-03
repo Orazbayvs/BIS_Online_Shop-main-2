@@ -1,0 +1,6 @@
+flowchart LR
+    B["Browser<br/>Angular 20 SPA<br/>(EN / RU / KK)"] -- "REST + JWT<br/>/api via dev proxy" --> A["Django 6 + DRF API<br/>business rules, roles,<br/>audit, statistics"]
+    A -- "Django ORM<br/>(psycopg)" --> D[("PostgreSQL 16")]
+    A -- "backup_db / restore_db" --> F["Backup files<br/>(json.gz)"]
+    G["GitHub Actions<br/>CI + CodeQL"] -. "tests on every push" .-> A
+    G -. "build + unit tests" .-> B

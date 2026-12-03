@@ -1,0 +1,26 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+!.env.postgres.example
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+
+# Dependencies and builds
+node_modules/
+.venv/
+venv/
+__pycache__/
+OnlineShop/frontend/dist/
+OnlineShop/frontend/.angular/
+
+# Databases and backups (contain password hashes and orders)
+*.sqlite3
+/OnlineShop/backups/
+/OnlineShop/configdrf/backups/
+*.json.gz
+
+# Local AI tool output
+Claude outputs/

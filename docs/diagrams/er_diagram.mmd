@@ -1,0 +1,76 @@
+erDiagram
+    USER ||--o{ ORDER : places
+    USER |o--o{ PRODUCT : "sells (owner)"
+    CATEGORY ||--o{ PRODUCT : groups
+    ORDER ||--|{ ORDER_ITEM : contains
+    PRODUCT ||--o{ ORDER_ITEM : "appears in"
+    ORDER ||--|| PAYMENT : "paid by"
+    USER ||--o{ PRODUCT_REVIEW : writes
+    PRODUCT ||--o{ PRODUCT_REVIEW : receives
+    USER ||--o{ WISHLIST_ITEM : saves
+    PRODUCT ||--o{ WISHLIST_ITEM : "saved as"
+    USER ||--o{ SUPPORT_TICKET : opens
+    USER |o--o{ SUPPORT_TICKET : handles
+    USER {
+        int id PK
+        string email UK
+        string role
+        string phone
+        string address
+    }
+    CATEGORY {
+        int id PK
+        string name UK
+        bool is_active
+    }
+    PRODUCT {
+        int id PK
+        string sku UK
+        string name
+        decimal price
+        int stock_qty
+        int category_id FK
+        int owner_id FK
+    }
+    ORDER {
+        int id PK
+        int user_id FK
+        datetime order_date
+        string status
+        decimal total_amount
+    }
+    ORDER_ITEM {
+        int id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+        decimal unit_price
+    }
+    PAYMENT {
+        int id PK
+        int order_id FK "unique"
+        decimal amount
+        string method
+        string status
+        string card_last4
+    }
+    PRODUCT_REVIEW {
+        int id PK
+        int product_id FK
+        int user_id FK
+        int rating "1-5"
+        string status "pending/approved/rejected"
+    }
+    WISHLIST_ITEM {
+        int id PK
+        int user_id FK
+        int product_id FK
+    }
+    SUPPORT_TICKET {
+        int id PK
+        int customer_id FK
+        int handled_by_id FK
+        string category
+        string status
+        datetime first_response_at
+    }

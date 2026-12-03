@@ -1,0 +1,146 @@
+{
+  "categories": [
+    {
+      "name": "Smartphones",
+      "description": "Mobile phones and smartphone accessories."
+    },
+    {
+      "name": "Laptops",
+      "description": "Portable computers for work, study, and creative tasks."
+    },
+    {
+      "name": "Audio",
+      "description": "Headphones, earbuds, and speakers."
+    },
+    {
+      "name": "Gaming",
+      "description": "Consoles and gaming equipment."
+    },
+    {
+      "name": "Accessories",
+      "description": "Useful accessories for everyday electronics."
+    }
+  ],
+  "products": [
+    {
+      "name": "iPhone 15 Pro",
+      "price": 550000,
+      "description": "Latest flagship smartphone with titanium finish and pro camera system.",
+      "stock_qty": 12,
+      "category": "Smartphones",
+      "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEJzVGe_iKg5244vu6tFTix6LYVd-Ikh6VuyzDR0i5YarAqTDfMoExUPuQ&s=10"
+    },
+    {
+      "name": "Samsung Galaxy S24",
+      "price": 480000,
+      "description": "Premium Android smartphone with AI-powered camera and display.",
+      "stock_qty": 18,
+      "category": "Smartphones",
+      "image_url": "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&q=80&w=800"
+    },
+    {
+      "name": "Google Pixel 8 Pro",
+      "price": 410000,
+      "description": "Smartphone with excellent camera quality and clean Android experience.",
+      "stock_qty": 9,
+      "category": "Smartphones",
+      "image_url": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&q=80&w=800"
+    },
+    {
+      "name": "MacBook Air M3",
+      "price": 690000,
+      "description": "Thin and powerful laptop with all-day battery life.",
+      "stock_qty": 7,
+      "category": "Laptops",
+      "image_url": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&q=80&w=800"
+    },
+    {
+      "name": "Dell XPS 13",
+      "price": 640000,
+      "description": "Business-ready premium ultrabook with sharp display.",
+      "stock_qty": 11,
+      "category": "Laptops",
+      "image_url": "https://media.ixbt.com/fit-in/720x512/https://www.ixbt.com/img/r30/00/02/38/80/cover3.jpg"
+    },
+    {
+      "name": "ASUS ZenBook 14",
+      "price": 520000,
+      "description": "Compact laptop for productivity and creative work.",
+      "stock_qty": 13,
+      "category": "Laptops",
+      "image_url": "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&q=80&w=800"
+    },
+    {
+      "name": "Sony WH-1000XM5",
+      "price": 210000,
+      "description": "Wireless noise-cancelling headphones with exceptional clarity.",
+      "stock_qty": 24,
+      "category": "Audio",
+      "image_url": "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&q=80&w=800"
+    },
+    {
+      "name": "AirPods Pro 2",
+      "price": 170000,
+      "description": "Premium earbuds with powerful sound and active noise cancellation.",
+      "stock_qty": 31,
+      "category": "Audio",
+      "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSgSNVcNtIY5OId3em1Z5F4dNY2zPiyloZofGTKupxWLbYnsZGdW6_OEQs&s=10"
+    },
+    {
+      "name": "JBL Charge 5",
+      "price": 120000,
+      "description": "Portable speaker with deep bass and long battery life.",
+      "stock_qty": 27,
+      "category": "Audio",
+      "image_url": "https://images.unsplash.com/photo-1518444065439-e933c06ce9cd?auto=format&fit=crop&q=80&w=800"
+    },
+    {
+      "name": "PlayStation 5",
+      "price": 350000,
+      "description": "Next-generation gaming console with fast SSD and stunning graphics.",
+      "stock_qty": 6,
+      "category": "Gaming",
+      "image_url": "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&q=80&w=800"
+    },
+    {
+      "name": "Nintendo Switch OLED",
+      "price": 230000,
+      "description": "Portable hybrid console for gaming at home or on the move.",
+      "stock_qty": 14,
+      "category": "Gaming",
+      "image_url": "https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?auto=format&fit=crop&q=80&w=800"
+    },
+    {
+      "name": "Gaming Mouse Pro",
+      "price": 28000,
+      "description": "Precision mouse with ergonomic design and programmable buttons.",
+      "stock_qty": 36,
+      "category": "Gaming",
+      "image_url": "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&q=80&w=800"
+    },
+    {
+      "name": "Apple Watch Ultra 2",
+      "price": 290000,
+      "description": "A rugged smartwatch built for fitness, adventure and productivity.",
+      "stock_qty": 16,
+      "category": "Accessories",
+      "image_url": "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&q=80&w=800"
+    },
+    {
+      "name": "USB-C Hub",
+      "price": 18000,
+      "description": "Compact multi-port hub for laptop and desktop setups.",
+      "stock_qty": 42,
+      "category": "Accessories",
+      "image_url": "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&q=80&w=800"
+    },
+    {
+      "name": "4K Smart TV",
+      "price": 510000,
+      "description": "Crisp visuals and streaming-ready design for your home cinema.",
+      "stock_qty": 6,
+      "category": "Accessories",
+      "image_url": "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&q=80&w=800"
+    }
+  ]
+}

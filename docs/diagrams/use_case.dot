@@ -1,0 +1,39 @@
+digraph UseCases {
+  rankdir=LR; graph [fontname="Arial", nodesep=0.25, ranksep=1.3, bgcolor="white", label="OnlineShop (QuickMart) - use-case diagram", labelloc=t, fontsize=18];
+  node [fontname="Arial", fontsize=12]; edge [arrowhead=none, color="#555555"];
+  node [shape=none, image="", labelloc=b];
+  buyer [label="🧍\nBuyer", fontsize=14];
+  seller [label="🧍\nSeller", fontsize=14];
+  sales [label="🧍\nSales Manager", fontsize=14];
+  warehouse [label="🧍\nWarehouse Staff", fontsize=14];
+  head [label="🧍\nHead Manager", fontsize=14];
+  accountant [label="🧍\nAccountant", fontsize=14];
+  security [label="🧍\nSecurity Manager", fontsize=14];
+  dba [label="🧍\nDB Administrator", fontsize=14];
+  subgraph cluster_sys { label="OnlineShop system"; style=rounded; color="#1d4ed8"; fontcolor="#1d4ed8"; fontsize=14;
+    node [shape=ellipse, style=filled, fillcolor="#e8f0fe", color="#1d4ed8"];
+    uc1 [label="Search & filter catalogue"];
+    uc2 [label="Place order (cart + checkout)"];
+    uc3 [label="Write review (auto-checked)"];
+    uc4 [label="Wishlist / waiting list"];
+    uc5 [label="Create support ticket"];
+    uc6 [label="Manage own listings"];
+    uc7 [label="Change order status"];
+    uc8 [label="Reply to tickets / support statistics"];
+    uc9 [label="Moderate flagged reviews"];
+    uc10 [label="Adjust stock with reason"];
+    uc11 [label="Dashboard KPIs, assign roles"];
+    uc12 [label="Accounting report + CSV"];
+    uc13 [label="Audit log, block accounts"];
+    uc14 [label="Backup / restore database"];
+    uc15 [label="Switch language EN/RU/KK"];
+  }
+  buyer -> {uc1 uc2 uc3 uc4 uc5 uc15};
+  seller -> {uc1 uc2 uc6 uc15};
+  sales -> {uc7 uc8 uc9};
+  warehouse -> uc10;
+  head -> {uc11 uc8 uc9};
+  accountant -> uc12;
+  security -> {uc13 uc8};
+  dba -> uc14;
+}
