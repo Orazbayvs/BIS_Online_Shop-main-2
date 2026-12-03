@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,19 +10,19 @@ import { activeFilters, countActiveFilters } from '../../utils/filters';
 @Component({
   selector: 'app-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <main class="management-page container">
-      <h1>Store operations</h1>
+      <h1>{{ "Store operations" | translate }}</h1>
       <p *ngIf="message" class="message">{{message}}</p>
 
       <ng-container *ngIf="canUseOperations; else noAccess">
         <section *ngIf="canSeeReport">
-          <h2>Top-selling products · last 30 days</h2>
-          <p *ngIf="report.length === 0">No paid, shipped, or delivered orders in the last 30 days.</p>
+          <h2>{{ "Top-selling products · last 30 days" | translate }}</h2>
+          <p *ngIf="report.length === 0">{{ "No paid, shipped, or delivered orders in the last 30 days." | translate }}</p>
           <div class="table-wrap" *ngIf="report.length">
             <table>
-              <thead><tr><th>Product</th><th>Units sold</th><th>Revenue</th><th>Stock left</th><th>Suggested action</th></tr></thead>
+              <thead><tr><th>{{ "Product" | translate }}</th><th>{{ "Units sold" | translate }}</th><th>{{ "Revenue" | translate }}</th><th>{{ "Stock left" | translate }}</th><th>{{ "Suggested action" | translate }}</th></tr></thead>
               <tbody>
                 <tr *ngFor="let row of report">
                   <td>{{row.product_name}}</td>
@@ -36,43 +37,43 @@ import { activeFilters, countActiveFilters } from '../../utils/filters';
         </section>
 
         <section>
-          <h2>Orders</h2>
-          <form class="ws-toolbar order-filters" (ngSubmit)="applyOrderFilters()" aria-label="Filter orders">
-            <label class="grow">Search<input name="order-search" [(ngModel)]="orderFilters.search" maxlength="120" [placeholder]="canSeeCustomerData ? 'Order #, product, or address' : 'Order # or product'"></label>
-            <label>Status
+          <h2>{{ "Orders" | translate }}</h2>
+          <form class="ws-toolbar order-filters" (ngSubmit)="applyOrderFilters()" [attr.aria-label]='"Filter orders" | translate'>
+            <label class="grow">{{ "Search" | translate }}<input name="order-search" [(ngModel)]="orderFilters.search" maxlength="120" [placeholder]="(canSeeCustomerData ? 'Order #, product, or address' : 'Order # or product') | translate"></label>
+            <label>{{ "Status" | translate }}
               <select name="order-status" [(ngModel)]="orderFilters.status" (ngModelChange)="applyOrderFilters()">
-                <option value="">All statuses</option>
-                <option *ngFor="let status of orderStatuses" [value]="status">{{ status }}</option>
+                <option value="">{{ "All statuses" | translate }}</option>
+                <option *ngFor="let status of orderStatuses" [value]="status">{{ status | translate }}</option>
               </select>
             </label>
-            <label *ngIf="canSeeCustomerData">Payment
+            <label *ngIf="canSeeCustomerData">{{ "Payment" | translate }}
               <select name="order-payment-status" [(ngModel)]="orderFilters.payment_status" (ngModelChange)="applyOrderFilters()">
-                <option value="">Any payment</option>
-                <option value="Pending">Pending</option>
-                <option value="Paid">Paid</option>
-                <option value="Refunded">Refunded</option>
-                <option value="Failed">Failed</option>
+                <option value="">{{ "Any payment" | translate }}</option>
+                <option value="Pending">{{ "Pending" | translate }}</option>
+                <option value="Paid">{{ "Paid" | translate }}</option>
+                <option value="Refunded">{{ "Refunded" | translate }}</option>
+                <option value="Failed">{{ "Failed" | translate }}</option>
               </select>
             </label>
-            <label *ngIf="canSeeCustomerData">Customer ID<input name="order-customer" type="number" min="1" [(ngModel)]="orderFilters.customer" class="narrow"></label>
-            <label>From<input type="date" name="order-from" [(ngModel)]="orderFilters.date_from" (ngModelChange)="applyOrderFilters()"></label>
-            <label>To<input type="date" name="order-to" [(ngModel)]="orderFilters.date_to" (ngModelChange)="applyOrderFilters()"></label>
-            <label>Sort
+            <label *ngIf="canSeeCustomerData">{{ "Customer ID" | translate }}<input name="order-customer" type="number" min="1" [(ngModel)]="orderFilters.customer" class="narrow"></label>
+            <label>{{ "From" | translate }}<input type="date" name="order-from" [(ngModel)]="orderFilters.date_from" (ngModelChange)="applyOrderFilters()"></label>
+            <label>{{ "To" | translate }}<input type="date" name="order-to" [(ngModel)]="orderFilters.date_to" (ngModelChange)="applyOrderFilters()"></label>
+            <label>{{ "Sort" | translate }}
               <select name="order-ordering" [(ngModel)]="orderFilters.ordering" (ngModelChange)="applyOrderFilters()">
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
-                <option value="-total">Total: high to low</option>
-                <option value="total">Total: low to high</option>
+                <option value="newest">{{ "Newest first" | translate }}</option>
+                <option value="oldest">{{ "Oldest first" | translate }}</option>
+                <option value="-total">{{ "Total: high to low" | translate }}</option>
+                <option value="total">{{ "Total: low to high" | translate }}</option>
               </select>
             </label>
-            <button class="btn btn-primary btn-sm" type="submit">Search</button>
-            <button class="btn btn-secondary btn-sm" type="button" (click)="clearOrderFilters()" [disabled]="!orderFilterCount">Clear</button>
+            <button class="btn btn-primary btn-sm" type="submit">{{ "Search" | translate }}</button>
+            <button class="btn btn-secondary btn-sm" type="button" (click)="clearOrderFilters()" [disabled]="!orderFilterCount">{{ "Clear" | translate }}</button>
           </form>
-          <p *ngIf="orderFilterCount" class="filter-summary">{{ orders.length }} {{ orders.length === 1 ? 'order matches' : 'orders match' }} your filters.</p>
-          <p *ngIf="orders.length === 0">{{ orderFilterCount ? 'No orders match these filters.' : 'No orders found.' }}</p>
+          <p *ngIf="orderFilterCount" class="filter-summary">{{ orders.length }} {{ orders.length === 1 ? 'order matches' : 'orders match' | translate }} your filters.</p>
+          <p *ngIf="orders.length === 0">{{ orderFilterCount ? 'No orders match these filters.' : 'No orders found.' | translate }}</p>
           <div class="table-wrap" *ngIf="orders.length">
             <table>
-              <thead><tr><th>Order</th><th *ngIf="canSeeCustomerData">Customer ID</th><th>Date</th><th>Delivery address</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+              <thead><tr><th>{{ "Order" | translate }}</th><th *ngIf="canSeeCustomerData">{{ "Customer ID" | translate }}</th><th>{{ "Date" | translate }}</th><th>{{ "Delivery address" | translate }}</th><th>{{ "Total" | translate }}</th><th>{{ "Payment" | translate }}</th><th>{{ "Status" | translate }}</th></tr></thead>
               <tbody>
                 <tr *ngFor="let order of orders">
                   <td>#{{order.id}}</td>
@@ -80,16 +81,16 @@ import { activeFilters, countActiveFilters } from '../../utils/filters';
                   <td>{{order.order_date | date:'short'}}</td>
                   <td>{{order.delivery_address}}</td>
                   <td>{{order.total_amount | number:'1.2-2'}} KZT</td>
-                  <td>{{paymentLabel(order.payment?.method)}} · {{order.payment?.status || 'restricted'}}</td>
+                  <td>{{paymentLabel(order.payment?.method)}} · {{(order.payment?.status || 'restricted') | translate}}</td>
                   <td>
                     <select *ngIf="canUpdateOrderStatus; else readOnlyStatus"
                             [ngModel]="order.status" (ngModelChange)="changeOrderStatus(order, $event)">
-                      <option [value]="order.status">{{order.status}}</option>
-                      <option *ngFor="let next of nextStatuses(order)" [value]="next">{{next}}</option>
+                      <option [value]="order.status">{{order.status | translate}}</option>
+                      <option *ngFor="let next of nextStatuses(order)" [value]="next">{{next | translate}}</option>
                     </select>
                     <ng-template #readOnlyStatus>
-                      <span>{{order.status}}</span>
-                      <button *ngIf="canPrepare(order)" type="button" class="btn btn-primary prepare" (click)="prepareOrder(order)">Prepare</button>
+                      <span>{{order.status | translate}}</span>
+                      <button *ngIf="canPrepare(order)" type="button" class="btn btn-primary prepare" (click)="prepareOrder(order)">{{ "Prepare" | translate }}</button>
                     </ng-template>
                   </td>
                 </tr>
@@ -99,17 +100,17 @@ import { activeFilters, countActiveFilters } from '../../utils/filters';
         </section>
 
         <section *ngIf="canChangeStock">
-          <h2>Warehouse stock</h2>
+          <h2>{{ "Warehouse stock" | translate }}</h2>
           <div class="table-wrap" *ngIf="products.length">
             <table>
-              <thead><tr><th>Product</th><th>SKU</th><th>In stock</th><th>Reason for change</th><th>Update</th></tr></thead>
+              <thead><tr><th>{{ "Product" | translate }}</th><th>{{ "SKU" | translate }}</th><th>{{ "In stock" | translate }}</th><th>{{ "Reason for change" | translate }}</th><th>{{ "Update" | translate }}</th></tr></thead>
               <tbody>
                 <tr *ngFor="let product of products">
                   <td>{{product.name}}</td>
                   <td>{{product.sku}}</td>
                   <td><input type="number" min="0" step="1" [(ngModel)]="product.stock_qty"></td>
-                  <td><input type="text" maxlength="250" [name]="'stock-reason-' + product.id" [(ngModel)]="stockReasons[product.id]" placeholder="Count, delivery, correction…"></td>
-                  <td><button class="btn btn-primary" (click)="saveStock(product)" [disabled]="!stockReason(product).trim()">Save</button></td>
+                  <td><input type="text" maxlength="250" [name]="'stock-reason-' + product.id" [(ngModel)]="stockReasons[product.id]" [placeholder]='"Count, delivery, correction…" | translate'></td>
+                  <td><button class="btn btn-primary" (click)="saveStock(product)" [disabled]="!stockReason(product).trim()">{{ "Save" | translate }}</button></td>
                 </tr>
               </tbody>
             </table>
@@ -117,7 +118,7 @@ import { activeFilters, countActiveFilters } from '../../utils/filters';
         </section>
       </ng-container>
       <ng-template #noAccess>
-        <p>Sign in with an authorized operations account to access store operations.</p>
+        <p>{{ "Sign in with an authorized operations account to access store operations." | translate }}</p>
       </ng-template>
     </main>
   `,

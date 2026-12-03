@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { AsyncPipe, NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,6 +8,7 @@ import { ProductSuggestion, User, UserRole } from '../../models/api.models';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { CartService } from '../../services/cart.service';
+import { Language, LanguageService } from '../../services/language.service';
 
 interface MenuLink {
   path: string;
@@ -49,39 +51,48 @@ const ROLE_LABELS: Record<UserRole, string> = {
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [AsyncPipe, FormsModule, NgFor, NgIf, RouterLink, RouterLinkActive],
+  imports: [TranslatePipe, AsyncPipe, FormsModule, NgFor, NgIf, RouterLink, RouterLinkActive],
   template: `
     <header class="header">
       <div class="container header-wrap">
-        <button type="button" class="icon-button menu-toggle" (click)="mobileOpen = !mobileOpen" [attr.aria-expanded]="mobileOpen" aria-controls="main-nav" aria-label="Toggle navigation">
+        <button type="button" class="icon-button menu-toggle" (click)="mobileOpen = !mobileOpen" [attr.aria-expanded]="mobileOpen" aria-controls="main-nav" [attr.aria-label]='"Toggle navigation" | translate'>
           <i class="fas" [class.fa-bars]="!mobileOpen" [class.fa-xmark]="mobileOpen" aria-hidden="true"></i>
         </button>
 
-        <a routerLink="/" class="brand" aria-label="Online Shop home">
+        <a routerLink="/" class="brand" [attr.aria-label]='"Online Shop home" | translate'>
           <span class="brand-mark" aria-hidden="true">O</span>
-          <span>Online Shop</span>
+          <span>{{ "Online Shop" | translate }}</span>
         </a>
 
-        <nav id="main-nav" aria-label="Main navigation" class="nav-bar" [class.open]="mobileOpen">
-          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-          <a routerLink="/products" routerLinkActive="active">Catalog</a>
-          <a routerLink="/categories" routerLinkActive="active">Categories</a>
-          <a routerLink="/top-products" routerLinkActive="active">Top products</a>
+        <nav id="main-nav" [attr.aria-label]='"Main navigation" | translate' class="nav-bar" [class.open]="mobileOpen">
+          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ "Home" | translate }}</a>
+          <a routerLink="/products" routerLinkActive="active">{{ "Catalog" | translate }}</a>
+          <a routerLink="/categories" routerLinkActive="active">{{ "Categories" | translate }}</a>
+          <a routerLink="/top-products" routerLinkActive="active">{{ "Top products" | translate }}</a>
           <form class="search mobile-search" (ngSubmit)="search()" role="search">
-            <label class="visually-hidden" for="mobile-site-search">Search the catalog</label>
-            <input id="mobile-site-search" name="mobile-site-search" [(ngModel)]="searchQuery" maxlength="120" placeholder="Search products">
-            <button type="submit" aria-label="Search products"><i class="fas fa-search" aria-hidden="true"></i></button>
+            <label class="visually-hidden" for="mobile-site-search">{{ "Search the catalog" | translate }}</label>
+            <input id="mobile-site-search" name="mobile-site-search" [(ngModel)]="searchQuery" maxlength="120" [placeholder]='"Search products" | translate'>
+            <button type="submit" [attr.aria-label]='"Search products" | translate'><i class="fas fa-search" aria-hidden="true"></i></button>
           </form>
         </nav>
 
         <div class="actions">
+          <label class="language-switch">
+            <span class="visually-hidden">{{ 'Language' | translate }}</span>
+            <select [value]="languageChoice" (change)="changeLanguage($event)" [attr.aria-label]="'Language' | translate">
+              <option value="en">{{ "EN" | translate }}</option>
+              <option value="ru">РУ</option>
+              <option value="kk">ҚАЗ</option>
+            </select>
+          </label>
+          <span *ngIf="languageError" class="language-error" role="alert">{{ languageError }}</span>
           <form class="search desktop-search" (ngSubmit)="search()" role="search">
-            <label class="visually-hidden" for="site-search">Search the catalog</label>
+            <label class="visually-hidden" for="site-search">{{ "Search the catalog" | translate }}</label>
             <input id="site-search" name="site-search" [(ngModel)]="searchQuery" (ngModelChange)="suggest($event)"
                    (focus)="showSuggestions = true" (keydown.escape)="showSuggestions = false"
-                   maxlength="120" placeholder="Search products" autocomplete="off"
+                   maxlength="120" [placeholder]='"Search products" | translate' autocomplete="off"
                    role="combobox" aria-autocomplete="list" [attr.aria-expanded]="showSuggestions && suggestions.length > 0" aria-controls="search-suggestions">
-            <button type="submit" aria-label="Search products"><i class="fas fa-search" aria-hidden="true"></i></button>
+            <button type="submit" [attr.aria-label]='"Search products" | translate'><i class="fas fa-search" aria-hidden="true"></i></button>
             <ul *ngIf="showSuggestions && suggestions.length" id="search-suggestions" class="suggestions" role="listbox">
               <li *ngFor="let item of suggestions" role="option">
                 <a [routerLink]="['/products', item.id]" (click)="pickSuggestion()">
@@ -91,13 +102,13 @@ const ROLE_LABELS: Record<UserRole, string> = {
             </ul>
           </form>
 
-          <a routerLink="/cart" class="icon-button" aria-label="Open shopping cart">
+          <a routerLink="/cart" class="icon-button" [attr.aria-label]='"Open shopping cart" | translate'>
             <i class="fas fa-shopping-bag" aria-hidden="true"></i>
             <span class="count" *ngIf="(cartCount$ | async) as count">{{ count }}</span>
           </a>
 
           <ng-container *ngIf="user$ | async as user; else signedOut">
-            <a routerLink="/notifications" class="icon-button" aria-label="Notifications"><i class="fas fa-bell" aria-hidden="true"></i></a>
+            <a routerLink="/notifications" class="icon-button" [attr.aria-label]='"Notifications" | translate'><i class="fas fa-bell" aria-hidden="true"></i></a>
             <div class="account-menu">
               <button type="button" class="account-button" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen" aria-haspopup="true" aria-controls="account-dropdown">
                 <span class="avatar" aria-hidden="true">{{ initials(user) }}</span>
@@ -107,23 +118,23 @@ const ROLE_LABELS: Record<UserRole, string> = {
               <div *ngIf="menuOpen" id="account-dropdown" class="dropdown" role="menu">
                 <p class="dropdown-email">{{ user.email }}</p>
                 <a *ngFor="let link of accountLinks(user)" role="menuitem" [routerLink]="link.path" routerLinkActive="active">
-                  <i class="fas {{ link.icon }}" aria-hidden="true"></i>{{ link.label }}
+                  <i class="fas {{ link.icon }}" aria-hidden="true"></i>{{ link.label | translate }}
                 </a>
                 <ng-container *ngIf="workspaceLinks(user) as links">
                   <ng-container *ngIf="links.length">
-                    <p class="dropdown-title">Workspace</p>
+                    <p class="dropdown-title">{{ "Workspace" | translate }}</p>
                     <a *ngFor="let link of links" role="menuitem" [routerLink]="link.path" routerLinkActive="active">
-                      <i class="fas {{ link.icon }}" aria-hidden="true"></i>{{ link.label }}
+                      <i class="fas {{ link.icon }}" aria-hidden="true"></i>{{ link.label | translate }}
                     </a>
                   </ng-container>
                 </ng-container>
-                <button type="button" role="menuitem" class="signout" (click)="logout()"><i class="fas fa-right-from-bracket" aria-hidden="true"></i>Sign out</button>
+                <button type="button" role="menuitem" class="signout" (click)="logout()"><i class="fas fa-right-from-bracket" aria-hidden="true"></i>{{ "Sign out" | translate }}</button>
               </div>
             </div>
           </ng-container>
           <ng-template #signedOut>
-            <a routerLink="/login" class="login">Sign in</a>
-            <a routerLink="/register" class="join">Join</a>
+            <a routerLink="/login" class="login">{{ "Sign in" | translate }}</a>
+            <a routerLink="/register" class="join">{{ "Join" | translate }}</a>
           </ng-template>
         </div>
       </div>
@@ -133,15 +144,17 @@ const ROLE_LABELS: Record<UserRole, string> = {
     .header { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
     .header-wrap { min-height: 72px; display: flex; align-items: center; gap: 22px; }
     .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--secondary); font-size: 1.15rem; font-weight: 800; white-space: nowrap; }
-    .brand-mark { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--secondary), #374151); color: #fff; }
+    .brand-mark { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), #7c3aed); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, .3); }
     .nav-bar { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
     .nav-bar > a { padding: 8px 12px; border-radius: 9px; color: var(--text-light); font-size: .9rem; font-weight: 700; white-space: nowrap; }
     .nav-bar > a:hover { color: var(--secondary); background: var(--bg-offset); }
-    .nav-bar > a.active { color: var(--primary-dark); background: #fbf5ec; }
+    .nav-bar > a.active { color: var(--primary-dark); background: #eff6ff; }
     .actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .language-switch select { min-height: 36px; padding: 0 7px; border: 1px solid var(--border); border-radius: 9px; background: #fff; color: var(--secondary); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+    .language-error { position: absolute; top: calc(100% + 6px); right: 12px; z-index: 70; padding: 8px 10px; border: 1px solid #fecaca; border-radius: 8px; background: #fff; color: #b91c1c; font-size: .75rem; white-space: normal; }
     .search { position: relative; display: flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
     .desktop-search { width: min(240px, 22vw); margin-right: 4px; }
-    .search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(179, 139, 91, .15); }
+    .search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
     .search input { border: 0; width: 100%; min-width: 0; padding: 8px 10px; font: inherit; outline: none; background: transparent; border-radius: 10px; }
     .search button { border: 0; background: transparent; padding: 8px 10px; color: var(--secondary); cursor: pointer; }
     .mobile-search { display: none; }
@@ -166,7 +179,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
     .dropdown a, .dropdown .signout { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 9px; background: none; color: var(--secondary); font: inherit; font-size: .88rem; font-weight: 600; text-align: left; cursor: pointer; }
     .dropdown a i, .dropdown .signout i { width: 16px; color: var(--text-light); text-align: center; }
     .dropdown a:hover, .dropdown .signout:hover { background: var(--bg-offset); }
-    .dropdown a.active { color: var(--primary-dark); background: #fbf5ec; }
+    .dropdown a.active { color: var(--primary-dark); background: #eff6ff; }
     .dropdown-email { padding: 6px 10px 8px; color: var(--text-light); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
     .dropdown-title { padding: 10px 10px 4px; margin-top: 4px; border-top: 1px solid var(--border); color: var(--primary-dark); font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
     .signout { margin-top: 4px; border-top: 1px solid var(--border) !important; border-radius: 0 0 9px 9px !important; color: #b91c1c !important; }
@@ -195,6 +208,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   mobileOpen = false;
   private readonly query$ = new Subject<string>();
   private readonly subscriptions = new Subscription();
+  languageChoice: Language;
+  languageError = '';
 
   constructor(
     private readonly auth: AuthService,
@@ -202,7 +217,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private readonly api: ApiService,
     private readonly router: Router,
     private readonly host: ElementRef<HTMLElement>,
-  ) {}
+    private readonly language: LanguageService,
+  ) {
+    this.languageChoice = this.language.language();
+  }
 
   get user$() {
     return this.auth.user$;
@@ -212,7 +230,27 @@ export class HeaderComponent implements OnInit, OnDestroy {
     return this.cart.cartCount$;
   }
 
+  changeLanguage(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    if (value === 'en' || value === 'ru' || value === 'kk') {
+      this.languageError = '';
+      void this.language.setLanguage(value).then(() => {
+        this.languageChoice = this.language.language();
+      }).catch(error => {
+        this.languageChoice = this.language.language();
+        this.languageError = 'Could not load the selected language. Please try again.';
+        console.error('Could not load the selected language.', error);
+      });
+    }
+  }
+
   ngOnInit(): void {
+    void this.language.initialize().then(() => {
+      this.languageChoice = this.language.language();
+    }).catch(error => {
+      this.languageError = 'Could not restore the saved language. English will be used.';
+      console.error('Could not restore the saved language.', error);
+    });
     this.subscriptions.add(this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
       this.menuOpen = false;
       this.mobileOpen = false;
@@ -261,7 +299,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   roleLabel(role: UserRole): string {
-    return ROLE_LABELS[role] ?? role;
+    return this.language.translate(ROLE_LABELS[role] ?? role);
   }
 
   displayName(user: User): string {

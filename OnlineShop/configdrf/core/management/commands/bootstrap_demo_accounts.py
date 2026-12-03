@@ -24,7 +24,7 @@ class Command(BaseCommand):
             '--reset-existing',
             action='store_true',
             help=(
-                'Reset only the named demo accounts to the supplied password and reactivate them. '
+                'Reset only the named demo accounts (including the dba@ administrator) to the supplied password and reactivate them. '
                 'Existing orders, listings, and all other accounts are preserved.'
             ),
         )
@@ -87,3 +87,33 @@ class Command(BaseCommand):
                     f'Skipped existing account: {email} '
                     '(use --reset-existing to restore its supplied password)'
                 )
+
+        # Database administrator (Django superuser) for the Backups page and /admin/.
+        admin_email = f'dba@{domain}'
+        admin, created = User.objects.get_or_create(
+            email=admin_email,
+            defaults={
+                'first_name': 'Database',
+                'last_name': 'Administrator',
+                'role': User.ROLE_ADMIN,
+                'is_staff': True,
+                'is_superuser': True,
+                'is_active': True,
+            },
+        )
+        if created or options['reset_existing']:
+            admin.first_name = 'Database'
+            admin.last_name = 'Administrator'
+            admin.role = User.ROLE_ADMIN
+            admin.is_staff = True
+            admin.is_superuser = True
+            admin.is_active = True
+            admin.set_password(password)
+            admin.save()
+            verb = 'Created' if created else 'Restored active'
+            self.stdout.write(self.style.SUCCESS(f'{verb} database administrator: {admin_email}'))
+        else:
+            self.stdout.write(
+                f'Skipped existing account: {admin_email} '
+                '(use --reset-existing to restore its supplied password)'
+            )

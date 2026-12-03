@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,26 +10,26 @@ import { apiErrorMessage } from '../../utils/http';
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MapComponent],
+  imports: [TranslatePipe, CommonModule, FormsModule, RouterLink, MapComponent],
   template: `
     <div class="register-page">
       <div class="register-card fade-in">
         <div class="register-header">
-          <h2>Create Account</h2>
-          <p>Join Online Shop today and start shopping or selling.</p>
+          <h2>{{ "Create Account" | translate }}</h2>
+          <p>{{ "Join Online Shop today and start shopping or selling." | translate }}</p>
         </div>
         
         <form (ngSubmit)="onRegister()" #regForm="ngForm">
           <div class="role-selection">
-            <label>I want to be a:</label>
+            <label>{{ "I want to be a:" | translate }}</label>
             <div class="role-btns">
               <div class="role-option" [class.active]="userData.role === 'buyer'" (click)="userData.role = 'buyer'">
                  <i class="fas fa-shopping-bag"></i>
-                 <span>Buyer</span>
+                 <span>{{ "Buyer" | translate }}</span>
               </div>
               <div class="role-option" [class.active]="userData.role === 'seller'" (click)="userData.role = 'seller'">
                  <i class="fas fa-store"></i>
-                 <span>Seller</span>
+                 <span>{{ "Seller" | translate }}</span>
               </div>
             </div>
           </div>
@@ -36,50 +37,50 @@ import { apiErrorMessage } from '../../utils/http';
           <!-- Seller Warning -->
           <div class="seller-warning" *ngIf="userData.role === 'seller'">
             <i class="fas fa-exclamation-triangle"></i>
-            <p>Your seller account lets you publish and manage your own catalogue listings.</p>
+            <p>{{ "Your seller account lets you publish and manage your own catalogue listings." | translate }}</p>
           </div>
 
           <div class="form-grid">
             <div class="form-group">
-              <label for="fname">First Name</label>
-              <input type="text" id="fname" name="fname" [(ngModel)]="userData.first_name" required placeholder="John">
+              <label for="fname">{{ "First Name" | translate }}</label>
+              <input type="text" id="fname" name="fname" [(ngModel)]="userData.first_name" required [placeholder]='"John" | translate'>
             </div>
             <div class="form-group">
-              <label for="lname">Last Name</label>
-              <input type="text" id="lname" name="lname" [(ngModel)]="userData.last_name" required placeholder="Doe">
+              <label for="lname">{{ "Last Name" | translate }}</label>
+              <input type="text" id="lname" name="lname" [(ngModel)]="userData.last_name" required [placeholder]='"Doe" | translate'>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" [(ngModel)]="userData.email" required placeholder="john@example.com">
+            <label for="email">{{ "Email Address" | translate }}</label>
+            <input type="email" id="email" name="email" [(ngModel)]="userData.email" required [placeholder]='"john@example.com" | translate'>
           </div>
 
           <div class="form-group">
-            <label for="phone">Phone (optional)</label>
-            <input type="tel" id="phone" name="phone" [(ngModel)]="userData.phone" maxlength="20" placeholder="+7 700 000 00 00">
+            <label for="phone">{{ "Phone (optional)" | translate }}</label>
+            <input type="tel" id="phone" name="phone" [(ngModel)]="userData.phone" maxlength="20" [placeholder]='"+7 700 000 00 00" | translate'>
           </div>
 
           <div class="form-group">
-            <label for="address">Address</label>
-            <input type="text" id="address" name="address" [(ngModel)]="userData.address" maxlength="200" required placeholder="Street, building, apartment, city">
+            <label for="address">{{ "Address" | translate }}</label>
+            <input type="text" id="address" name="address" [(ngModel)]="userData.address" maxlength="200" required [placeholder]='"Street, building, apartment, city" | translate'>
           </div>
 
           <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" [(ngModel)]="userData.password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+            <label for="password">{{ "Password" | translate }}</label>
+            <input type="password" id="password" name="password" [(ngModel)]="userData.password" required minlength="8" autocomplete="new-password" [placeholder]='"At least 8 characters" | translate'>
           </div>
 
           <!-- Seller Specific Fields -->
           <div class="seller-fields" *ngIf="userData.role === 'seller'">
             <div class="form-group">
-              <label for="shopName">Shop Name</label>
-              <input type="text" id="shopName" name="shopName" [(ngModel)]="userData.shop_name" required placeholder="My Amazing Shop">
+              <label for="shopName">{{ "Shop Name" | translate }}</label>
+              <input type="text" id="shopName" name="shopName" [(ngModel)]="userData.shop_name" required [placeholder]='"My Amazing Shop" | translate'>
             </div>
             <div class="form-group">
-              <label for="shopAddr">Shop Address</label>
+              <label for="shopAddr">{{ "Shop Address" | translate }}</label>
               <div class="input-with-btn">
-                <input type="text" id="shopAddr" name="shopAddr" [(ngModel)]="userData.shop_address" required placeholder="Enter address to see on map...">
+                <input type="text" id="shopAddr" name="shopAddr" [(ngModel)]="userData.shop_address" required [placeholder]='"Enter address to see on map..." | translate'>
                 <button type="button" class="btn-icon" (click)="showOnMap()"><i class="fas fa-map-marker-alt"></i></button>
               </div>
             </div>
@@ -87,12 +88,12 @@ import { apiErrorMessage } from '../../utils/http';
 
           <p *ngIf="registrationError" class="registration-error" role="alert">{{registrationError}}</p>
           <button type="submit" class="btn btn-primary btn-block" [disabled]="regForm.invalid || submitting">
-            {{ submitting ? 'Creating account…' : 'Create Account' }} <i class="fas fa-user-plus"></i>
+            {{ submitting ? 'Creating account…' : 'Create Account' | translate }} <i class="fas fa-user-plus"></i>
           </button>
         </form>
 
         <div class="register-footer">
-          <p>Already have an account? <a routerLink="/login">Login</a></p>
+          <p>{{ "Already have an account?" | translate }} <a routerLink="/login">{{ "Login" | translate }}</a></p>
         </div>
       </div>
 
@@ -153,7 +154,7 @@ import { apiErrorMessage } from '../../utils/http';
     .role-option:hover { border-color: var(--primary); }
     .role-option.active {
       border-color: var(--primary);
-      background: rgba(0, 137, 208, 0.05);
+      background: rgba(37, 99, 235, 0.05);
     }
     .role-option.active i { color: var(--primary); }
 

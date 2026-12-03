@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -10,47 +11,47 @@ import { activeFilters, countActiveFilters } from '../../utils/filters';
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <main class="orders-page container">
-      <h1>My Orders</h1>
-      <form class="ws-toolbar order-filters" (ngSubmit)="applyFilters()" aria-label="Filter orders">
-        <label class="grow">Search<input name="search" [(ngModel)]="filters.search" maxlength="120" placeholder="Order number or product"></label>
-        <label>Status
+      <h1>{{ "My Orders" | translate }}</h1>
+      <form class="ws-toolbar order-filters" (ngSubmit)="applyFilters()" [attr.aria-label]='"Filter orders" | translate'>
+        <label class="grow">{{ "Search" | translate }}<input name="search" [(ngModel)]="filters.search" maxlength="120" [placeholder]='"Order number or product" | translate'></label>
+        <label>{{ "Status" | translate }}
           <select name="status" [(ngModel)]="filters.status" (ngModelChange)="applyFilters()">
-            <option value="">All statuses</option>
-            <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+            <option value="">{{ "All statuses" | translate }}</option>
+            <option *ngFor="let status of statuses" [value]="status">{{ status | translate }}</option>
           </select>
         </label>
-        <label>Payment
+        <label>{{ "Payment" | translate }}
           <select name="payment_method" [(ngModel)]="filters.payment_method" (ngModelChange)="applyFilters()">
-            <option value="">All methods</option>
-            <option value="card">Card</option>
-            <option value="bank_transfer">Bank transfer</option>
-            <option value="cash_on_delivery">Cash on delivery</option>
+            <option value="">{{ "All methods" | translate }}</option>
+            <option value="card">{{ "Card" | translate }}</option>
+            <option value="bank_transfer">{{ "Bank transfer" | translate }}</option>
+            <option value="cash_on_delivery">{{ "Cash on delivery" | translate }}</option>
           </select>
         </label>
-        <label>From<input type="date" name="date_from" [(ngModel)]="filters.date_from" (ngModelChange)="applyFilters()"></label>
-        <label>To<input type="date" name="date_to" [(ngModel)]="filters.date_to" (ngModelChange)="applyFilters()"></label>
-        <label>Sort
+        <label>{{ "From" | translate }}<input type="date" name="date_from" [(ngModel)]="filters.date_from" (ngModelChange)="applyFilters()"></label>
+        <label>{{ "To" | translate }}<input type="date" name="date_to" [(ngModel)]="filters.date_to" (ngModelChange)="applyFilters()"></label>
+        <label>{{ "Sort" | translate }}
           <select name="ordering" [(ngModel)]="filters.ordering" (ngModelChange)="applyFilters()">
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="-total">Total: high to low</option>
-            <option value="total">Total: low to high</option>
+            <option value="newest">{{ "Newest first" | translate }}</option>
+            <option value="oldest">{{ "Oldest first" | translate }}</option>
+            <option value="-total">{{ "Total: high to low" | translate }}</option>
+            <option value="total">{{ "Total: low to high" | translate }}</option>
           </select>
         </label>
-        <button class="btn btn-primary btn-sm" type="submit">Search</button>
-        <button class="btn btn-secondary btn-sm" type="button" (click)="clearFilters()" [disabled]="!filterCount">Clear</button>
+        <button class="btn btn-primary btn-sm" type="submit">{{ "Search" | translate }}</button>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="clearFilters()" [disabled]="!filterCount">{{ "Clear" | translate }}</button>
       </form>
-      <p *ngIf="!loading && filterCount" class="filter-summary">{{ orders.length }} {{ orders.length === 1 ? 'order matches' : 'orders match' }} your filters.</p>
+      <p *ngIf="!loading && filterCount" class="filter-summary">{{ orders.length }} {{ orders.length === 1 ? 'order matches' : 'orders match' | translate }} your filters.</p>
       <p *ngIf="message" class="status-feedback" [class.success]="messageType === 'success'" [class.error]="messageType === 'error'" role="status">{{message}}</p>
-      <p *ngIf="loading" class="loading"><span class="loading-indicator" aria-hidden="true"></span>Loading orders…</p>
-      <p class="demo-note">Payments are simulated for this demo. Full card details stay in the browser and are never stored or sent. If you cancel a new order, its products are kept in your wishlist so you can easily buy them later.</p>
+      <p *ngIf="loading" class="loading"><span class="loading-indicator" aria-hidden="true"></span>{{ "Loading orders…" | translate }}</p>
+      <p class="demo-note">{{ "Payments are simulated for this demo. Full card details stay in the browser and are never stored or sent. If you cancel a new order, its products are kept in your wishlist so you can easily buy them later." | translate }}</p>
       <article class="order-card" *ngFor="let order of orders">
         <div class="order-heading">
           <h2>Order #{{order.id}}</h2>
-          <span>{{order.status}}</span>
+          <span>{{ order.status | translate }}</span>
         </div>
         <p>{{order.order_date | date:'medium'}} · {{order.delivery_address}}</p>
         <div class="order-line" *ngFor="let item of order.items">
@@ -58,14 +59,14 @@ import { activeFilters, countActiveFilters } from '../../utils/filters';
           <span>{{item.unit_price * item.quantity | number:'1.2-2'}} KZT</span>
         </div>
         <div class="order-footer">
-          <span>{{paymentLabel(order.payment?.method)}}<ng-container *ngIf="order.payment?.card_brand && order.payment?.card_last4"> · {{cardBrandLabel(order.payment.card_brand)}} ending {{order.payment.card_last4}}</ng-container> · {{order.payment?.status}}</span>
+          <span>{{paymentLabel(order.payment?.method)}}<ng-container *ngIf="order.payment?.card_brand && order.payment?.card_last4"> · {{cardBrandLabel(order.payment.card_brand)}} {{ "ending" | translate }} {{order.payment.card_last4}}</ng-container> · {{order.payment?.status | translate}}</span>
           <strong>{{order.total_amount | number:'1.2-2'}} KZT</strong>
         </div>
         <button *ngIf="order.status === 'New'" class="btn btn-outline" (click)="cancel(order)">
-          Cancel order and save items
+          {{ "Cancel order and save items" | translate }}
         </button>
       </article>
-      <p *ngIf="!loading && orders.length === 0">{{ filterCount ? 'No orders match these filters.' : 'You have not placed any orders yet.' }}</p>
+      <p *ngIf="!loading && orders.length === 0">{{ filterCount ? 'No orders match these filters.' : 'You have not placed any orders yet.' | translate }}</p>
     </main>
   `,
   styles: [`

@@ -42,6 +42,25 @@ Each backup (CLI or web) is recorded in the security audit log as
 `powershell -File C:\onlineshop\scripts\backup.ps1`, where the script sets the
 environment variables above and calls `python configdrf/manage.py backup_db --label nightly --keep 14`.
 
+*macOS (LaunchAgent) — choose the time yourself:* from the repository root run
+
+```bash
+bash OnlineShop/scripts/install-macos-backup-schedule.sh                       # every day at 02:30, keep 14
+bash OnlineShop/scripts/install-macos-backup-schedule.sh --time 23:15 --keep 30
+bash OnlineShop/scripts/install-macos-backup-schedule.sh --time 09:00,21:00    # several times a day
+bash OnlineShop/scripts/install-macos-backup-schedule.sh --status              # show the schedule
+bash OnlineShop/scripts/install-macos-backup-schedule.sh --remove              # turn it off
+```
+
+Times use the 24-hour `HH:MM` format in the Mac's local time zone; invalid values are
+rejected. Running the script again replaces the previous schedule. Scheduled backups
+use the label `scheduled` and appear on the **Backups** page. The script requires
+`configdrf/.env` to contain `DJANGO_SECRET_KEY` and checks that the database is
+reachable before installing the job. The LaunchAgent runs while the Mac user is
+logged in; standard output and errors are written to
+`~/Library/Logs/onlineshop-backup*.log`. Keep the Mac awake or powered on for
+the scheduled run.
+
 ## Restore a backup
 
 Restoring **replaces all current data**, so it is deliberately available only from

@@ -1,3 +1,5 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { SupportStatsComponent } from '../../components/support-stats/support-stats';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
@@ -10,89 +12,91 @@ import { activeFilters, countActiveFilters } from '../../utils/filters';
 @Component({
   selector: 'app-support',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule, SupportStatsComponent],
   template: `
     <main class="page container">
       <header class="page-header">
         <div>
-          <p class="eyebrow">Client support</p>
-          <h1>{{ isSupportStaff ? 'Support desk' : 'How can we help?' }}</h1>
-          <p>{{ isSupportStaff ? 'Review customer requests, reply, and track their resolution.' : 'Send a request to the support team and follow its progress here.' }}</p>
+          <p class="eyebrow">{{ "Client support" | translate }}</p>
+          <h1>{{ (isSupportStaff ? 'Support desk' : 'How can we help?') | translate }}</h1>
+          <p>{{ (isSupportStaff ? 'Review customer requests, reply, and track their resolution.' : 'Send a request to the support team and follow its progress here.') | translate }}</p>
         </div>
-        <button type="button" class="btn btn-secondary" (click)="loadTickets()" [disabled]="loading">Refresh</button>
+        <button type="button" class="btn btn-secondary" (click)="loadTickets()" [disabled]="loading">{{ "Refresh" | translate }}</button>
       </header>
 
       <section *ngIf="canOpenTicket" class="create-panel" aria-labelledby="new-ticket-heading">
-        <h2 id="new-ticket-heading">Contact support</h2>
-        <p>Do not include card numbers, passwords, or other sensitive details in your message.</p>
+        <h2 id="new-ticket-heading">{{ "Contact support" | translate }}</h2>
+        <p>{{ "Do not include card numbers, passwords, or other sensitive details in your message." | translate }}</p>
         <form #ticketForm="ngForm" (ngSubmit)="createTicket(ticketForm)">
-          <label>Subject<input name="subject" [(ngModel)]="draft.subject" required maxlength="160" placeholder="What do you need help with?"></label>
-          <label>Category<select name="category" [(ngModel)]="draft.category"><option value="general">General question</option><option value="order">Order or delivery</option><option value="product">Product or stock</option><option value="account">Account access</option><option value="technical">Technical issue</option></select></label>
-          <label class="message-field">Message<textarea name="message" [(ngModel)]="draft.message" required minlength="10" maxlength="3000" rows="5" placeholder="Describe the issue and include any useful order or product references."></textarea><span>{{ draft.message.length }}/3000</span></label>
-          <button type="submit" class="btn btn-primary" [disabled]="submitting || ticketForm.invalid">{{ submitting ? 'Sending…' : 'Send support request' }}</button>
+          <label>{{ "Subject" | translate }}<input name="subject" [(ngModel)]="draft.subject" required maxlength="160" [placeholder]='"What do you need help with?" | translate'></label>
+          <label>{{ "Category" | translate }}<select name="category" [(ngModel)]="draft.category"><option value="general">{{ "General question" | translate }}</option><option value="order">{{ "Order or delivery" | translate }}</option><option value="product">{{ "Product or stock" | translate }}</option><option value="account">{{ "Account access" | translate }}</option><option value="technical">{{ "Technical issue" | translate }}</option></select></label>
+          <label class="message-field">{{ "Message" | translate }}<textarea name="message" [(ngModel)]="draft.message" required minlength="10" maxlength="3000" rows="5" [placeholder]='"Describe the issue and include any useful order or product references." | translate'></textarea><span>{{ draft.message.length }}/3000</span></label>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting || ticketForm.invalid">{{ submitting ? 'Sending…' : 'Send support request' | translate }}</button>
         </form>
       </section>
 
       <section *ngIf="!canViewTickets" class="access-notice">
-        <h2>Support access is role-based</h2>
-        <p>Customers can create and follow requests here. Support staff can review and respond to customer requests.</p>
+        <h2>{{ "Support access is role-based" | translate }}</h2>
+        <p>{{ "Customers can create and follow requests here. Support staff can review and respond to customer requests." | translate }}</p>
       </section>
 
-      <form *ngIf="canViewTickets" class="ws-toolbar ticket-filters" (ngSubmit)="applyFilters()" aria-label="Filter support requests">
-        <label class="grow">Search<input name="ticket-search" [(ngModel)]="filters.search" maxlength="120" [placeholder]="isSupportStaff ? 'Request #, text, or customer name' : 'Request # or text'"></label>
-        <label>Status
+      <app-support-stats *ngIf="isSupportStaff"></app-support-stats>
+
+      <form *ngIf="canViewTickets" class="ws-toolbar ticket-filters" (ngSubmit)="applyFilters()" [attr.aria-label]='"Filter support requests" | translate'>
+        <label class="grow">{{ "Search" | translate }}<input name="ticket-search" [(ngModel)]="filters.search" maxlength="120" [placeholder]="(isSupportStaff ? 'Request #, text, or customer name' : 'Request # or text') | translate"></label>
+        <label>{{ "Status" | translate }}
           <select name="ticket-status" [(ngModel)]="filters.status" (ngModelChange)="applyFilters()">
-            <option value="">All statuses</option>
-            <option value="Open,In Progress">Open or in progress</option>
-            <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+            <option value="">{{ "All statuses" | translate }}</option>
+            <option value="Open,In Progress">{{ "Open or in progress" | translate }}</option>
+            <option *ngFor="let status of statuses" [value]="status">{{ status | translate }}</option>
           </select>
         </label>
-        <label>Category
+        <label>{{ "Category" | translate }}
           <select name="ticket-category" [(ngModel)]="filters.category" (ngModelChange)="applyFilters()">
-            <option value="">All categories</option>
-            <option *ngFor="let option of categories" [value]="option.value">{{ option.label }}</option>
+            <option value="">{{ "All categories" | translate }}</option>
+            <option *ngFor="let option of categories" [value]="option.value">{{ option.label | translate }}</option>
           </select>
         </label>
-        <label *ngIf="isSupportStaff">Handled by
+        <label *ngIf="isSupportStaff">{{ "Handled by" | translate }}
           <select name="ticket-assigned" [(ngModel)]="filters.assigned" (ngModelChange)="applyFilters()">
-            <option value="">Anyone</option>
-            <option value="me">Me</option>
-            <option value="unassigned">Nobody yet</option>
+            <option value="">{{ "Anyone" | translate }}</option>
+            <option value="me">{{ "Me" | translate }}</option>
+            <option value="unassigned">{{ "Nobody yet" | translate }}</option>
           </select>
         </label>
-        <label>From<input type="date" name="ticket-from" [(ngModel)]="filters.date_from" (ngModelChange)="applyFilters()"></label>
-        <label>To<input type="date" name="ticket-to" [(ngModel)]="filters.date_to" (ngModelChange)="applyFilters()"></label>
-        <label>Sort
+        <label>{{ "From" | translate }}<input type="date" name="ticket-from" [(ngModel)]="filters.date_from" (ngModelChange)="applyFilters()"></label>
+        <label>{{ "To" | translate }}<input type="date" name="ticket-to" [(ngModel)]="filters.date_to" (ngModelChange)="applyFilters()"></label>
+        <label>{{ "Sort" | translate }}
           <select name="ticket-ordering" [(ngModel)]="filters.ordering" (ngModelChange)="applyFilters()">
-            <option value="updated">Recently updated</option>
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
+            <option value="updated">{{ "Recently updated" | translate }}</option>
+            <option value="newest">{{ "Newest first" | translate }}</option>
+            <option value="oldest">{{ "Oldest first" | translate }}</option>
           </select>
         </label>
-        <button class="btn btn-primary btn-sm" type="submit">Search</button>
-        <button class="btn btn-secondary btn-sm" type="button" (click)="clearFilters()" [disabled]="!filterCount">Clear</button>
+        <button class="btn btn-primary btn-sm" type="submit">{{ "Search" | translate }}</button>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="clearFilters()" [disabled]="!filterCount">{{ "Clear" | translate }}</button>
       </form>
-      <p *ngIf="canViewTickets && !loading && !hasError && filterCount" class="filter-summary">{{ tickets.length }} {{ tickets.length === 1 ? 'request matches' : 'requests match' }} your filters.</p>
+      <p *ngIf="canViewTickets && !loading && !hasError && filterCount" class="filter-summary">{{ tickets.length }} {{ tickets.length === 1 ? 'request matches' : 'requests match' | translate }} your filters.</p>
 
       <p *ngIf="message" class="message" [class.error]="hasError" role="status">{{ message }}</p>
-      <section *ngIf="canViewTickets && loading" class="state" aria-live="polite">Loading support requests…</section>
-      <section *ngIf="canViewTickets && !loading && hasError" class="state error" role="alert"><p>{{ message }}</p><button type="button" class="btn btn-primary" (click)="loadTickets()">Try again</button></section>
-      <section *ngIf="canViewTickets && !loading && !hasError && !tickets.length" class="state"><ng-container *ngIf="filterCount; else noTickets"><h2>No requests match these filters</h2><button type="button" class="btn btn-secondary" (click)="clearFilters()">Clear filters</button></ng-container><ng-template #noTickets><h2>No support requests yet</h2><p>Your submitted requests will appear here.</p></ng-template></section>
+      <section *ngIf="canViewTickets && loading" class="state" aria-live="polite">{{ "Loading support requests…" | translate }}</section>
+      <section *ngIf="canViewTickets && !loading && hasError" class="state error" role="alert"><p>{{ message }}</p><button type="button" class="btn btn-primary" (click)="loadTickets()">{{ "Try again" | translate }}</button></section>
+      <section *ngIf="canViewTickets && !loading && !hasError && !tickets.length" class="state"><ng-container *ngIf="filterCount; else noTickets"><h2>{{ "No requests match these filters" | translate }}</h2><button type="button" class="btn btn-secondary" (click)="clearFilters()">{{ "Clear filters" | translate }}</button></ng-container><ng-template #noTickets><h2>{{ "No support requests yet" | translate }}</h2><p>{{ "Your submitted requests will appear here." | translate }}</p></ng-template></section>
 
-      <section *ngIf="canViewTickets && !loading && !hasError && tickets.length" class="ticket-list" aria-label="Support requests">
+      <section *ngIf="canViewTickets && !loading && !hasError && tickets.length" class="ticket-list" [attr.aria-label]='"Support requests" | translate'>
         <article *ngFor="let ticket of tickets" class="ticket">
           <header class="ticket-header">
             <div><p class="ticket-id">Request #{{ ticket.id }} <span *ngIf="isSupportStaff && ticket.customer">· {{ customerName(ticket) }}</span></p><h2>{{ ticket.subject }}</h2></div>
-            <span class="status" [ngClass]="statusClass(ticket.status)">{{ ticket.status }}</span>
+            <span class="status" [ngClass]="statusClass(ticket.status)">{{ ticket.status | translate }}</span>
           </header>
-          <p class="ticket-meta">{{ categoryLabel(ticket.category) }} · Opened {{ ticket.created_at | date:'medium' }}</p>
+          <p class="ticket-meta">{{ categoryLabel(ticket.category) | translate }} · {{ "Opened" | translate }} {{ ticket.created_at | date:'medium' }}</p>
           <p class="ticket-message">{{ ticket.message }}</p>
-          <div *ngIf="ticket.response" class="response"><strong>Support response</strong><p>{{ ticket.response }}</p><small *ngIf="ticket.updated_at">Updated {{ ticket.updated_at | date:'medium' }}</small></div>
+          <div *ngIf="ticket.response" class="response"><strong>{{ "Support response" | translate }}</strong><p>{{ ticket.response }}</p><small *ngIf="ticket.updated_at">Updated {{ ticket.updated_at | date:'medium' }}</small></div>
 
           <form *ngIf="isSupportStaff" class="staff-form" #updateForm="ngForm" (ngSubmit)="updateTicket(ticket)">
-            <label>Status<select [name]="'status-' + ticket.id" [(ngModel)]="ticket.status" required><option *ngFor="let status of availableStatuses(ticket)" [ngValue]="status">{{ status }}</option></select></label>
-            <label>Response<textarea [name]="'response-' + ticket.id" [(ngModel)]="ticket.response" maxlength="3000" rows="3" placeholder="Write a clear, helpful response for the customer."></textarea></label>
-            <button type="submit" class="btn btn-primary" [disabled]="updatingId === ticket.id || updateForm.invalid">{{ updatingId === ticket.id ? 'Saving…' : 'Save update' }}</button>
+            <label>{{ "Status" | translate }}<select [name]="'status-' + ticket.id" [(ngModel)]="ticket.status" required><option *ngFor="let status of availableStatuses(ticket)" [ngValue]="status">{{ status | translate }}</option></select></label>
+            <label>{{ "Response" | translate }}<textarea [name]="'response-' + ticket.id" [(ngModel)]="ticket.response" maxlength="3000" rows="3" [placeholder]='"Write a clear, helpful response for the customer." | translate'></textarea></label>
+            <button type="submit" class="btn btn-primary" [disabled]="updatingId === ticket.id || updateForm.invalid">{{ updatingId === ticket.id ? 'Saving…' : 'Save update' | translate }}</button>
           </form>
         </article>
       </section>

@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -6,60 +7,60 @@ import { AuthService } from '../../services/auth.service';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [TranslatePipe, CommonModule, RouterLink],
   template: `
     <div class="home">
       <!-- Hero Section -->
       <section class="hero">
         <div class="container hero-container">
           <div class="hero-content fade-in">
-            <span class="badge">Premium Tech Store</span>
-            <h1>Discover smart living with <span>Online Shop</span></h1>
-            <p>Curated gadgets, premium electronics and accessories for work, lifestyle and entertainment.</p>
+            <span class="badge">{{ "Premium Tech Store" | translate }}</span>
+            <h1>{{ "Discover smart living with" | translate }} <span>{{ "Online Shop" | translate }}</span></h1>
+            <p>{{ "Curated gadgets, premium electronics and accessories for work, lifestyle and entertainment." | translate }}</p>
             <div class="hero-btns">
-              <a routerLink="/products" class="btn btn-primary">Shop now <i class="fas fa-arrow-right"></i></a>
-              <a routerLink="/register" class="btn btn-outline" *ngIf="!isLoggedIn()">Become a seller</a>
+              <a routerLink="/products" class="btn btn-primary">{{ "Shop now" | translate }} <i class="fas fa-arrow-right"></i></a>
+              <a routerLink="/register" class="btn btn-outline" *ngIf="!isLoggedIn()">{{ "Become a seller" | translate }}</a>
             </div>
           </div>
           <div class="hero-image fade-in">
-            <img src="assets/images/hero.png" alt="Online Shop hero" onerror="this.src='https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=1000'">
+            <img src="assets/images/hero.png" [alt]='"Online Shop hero" | translate' onerror="this.src='https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=1000'">
           </div>
         </div>
       </section>
 
       <section class="categories container">
-        <h2 class="section-title">Featured collections</h2>
+        <h2 class="section-title">{{ "Featured collections" | translate }}</h2>
         <div class="category-grid">
           <div class="category-card">
             <i class="fas fa-mobile-alt"></i>
-            <h3>Smartphones</h3>
-            <p>Top brands and flagship devices.</p>
+            <h3>{{ "Smartphones" | translate }}</h3>
+            <p>{{ "Top brands and flagship devices." | translate }}</p>
           </div>
           <div class="category-card">
             <i class="fas fa-laptop"></i>
-            <h3>Laptops</h3>
-            <p>Power for work, study and gaming.</p>
+            <h3>{{ "Laptops" | translate }}</h3>
+            <p>{{ "Power for work, study and gaming." | translate }}</p>
           </div>
           <div class="category-card">
             <i class="fas fa-headphones"></i>
-            <h3>Audio</h3>
-            <p>Immersive sound and wireless comfort.</p>
+            <h3>{{ "Audio" | translate }}</h3>
+            <p>{{ "Immersive sound and wireless comfort." | translate }}</p>
           </div>
           <div class="category-card">
             <i class="fas fa-gamepad"></i>
-            <h3>Gaming</h3>
-            <p>Gear for the next-level setup.</p>
+            <h3>{{ "Gaming" | translate }}</h3>
+            <p>{{ "Gear for the next-level setup." | translate }}</p>
           </div>
         </div>
       </section>
 
       <section class="partners container">
-        <h2 class="section-title">Trusted by modern shoppers</h2>
+        <h2 class="section-title">{{ "Trusted by modern shoppers" | translate }}</h2>
         <div class="partner-logos">
           <div class="partner-item partner-item--text">
-            <span>Fast delivery</span>
-            <span>Premium support</span>
-            <span>Secure checkout</span>
+            <span>{{ "Fast delivery" | translate }}</span>
+            <span>{{ "Premium support" | translate }}</span>
+            <span>{{ "Secure checkout" | translate }}</span>
           </div>
         </div>
       </section>
@@ -99,7 +100,7 @@ import { AuthService } from '../../services/auth.service';
     }
 
     .hero-content .badge {
-      background: rgba(0, 137, 208, 0.1);
+      background: rgba(37, 99, 235, 0.1);
       color: var(--primary);
       padding: 6px 15px;
       border-radius: 20px;
@@ -133,7 +134,7 @@ import { AuthService } from '../../services/auth.service';
     }
 
     .category-card {
-      background: linear-gradient(180deg, #ffffff 0%, #f8f1ea 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #eef4ff 100%);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 32px 24px;
@@ -184,7 +185,7 @@ import { AuthService } from '../../services/auth.service';
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(179, 139, 91, 0.08);
+      background: rgba(37, 99, 235, 0.08);
       color: var(--secondary);
       border: 1px solid var(--border);
       border-radius: 999px;

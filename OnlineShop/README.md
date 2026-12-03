@@ -25,12 +25,15 @@ Stage 3 changes and the list of fixed bugs are in [docs/CHANGELOG.md](docs/CHANG
 - Client Support tickets: customers create/view their own requests; authorised support staff triage, reply, resolve, audit, and notify customers.
 - PostgreSQL configuration, `pg_trgm` GIN search indexes, operational indexes, and a local Compose service for reproducible deployment setup.
 - **Accounting** workspace for the new Accountant role: revenue, refunds, receivables, VAT, breakdowns, payment ledger, CSV export, print view.
-- **Review moderation**: new and edited reviews are published only after a Sales/Head Manager approves them; rejections carry a reason for the author.
+- **Automatic review checks**: routine reviews publish immediately; links, contact/payment details, and obvious profanity stay private in the manager moderation queue. Managers can approve or reject flagged reviews; the checks run locally without sending review text to an external service.
 - **Backups**: `backup_db` / `restore_db` commands and an administrator Backups page (portable gzip JSON, SQLite snapshot, rotation).
 - **Request filters and search**: orders, support tickets, wishlist and waiting list can be filtered, searched, and sorted (permission-aware).
 - **Catalogue filters and search**: price range, rating, in-stock, best-rated/popular/newest sorts, SKU and category search, pagination, type-ahead suggestions.
+- **Multilingual interface**: switch between English, Russian, and Kazakh from the header; the selected language is saved in the browser.
 - **Continuous integration** on GitHub Actions: PostgreSQL 16 test run (plus SQLite compatibility), migration and deployment checks, backup/restore smoke test, Angular build and unit tests.
-- A 91-case Django system test suite (passing on PostgreSQL 16, also on SQLite), Angular build/unit checks, and documented UAT/test evidence.
+- **Support dashboard metrics**: active tickets, tickets without a reply, and average time to first reply over the last 30 days.
+- **Automated GitHub review checks**: CodeQL security analysis runs on pushes and pull requests; repository-specific Copilot review guidance is in `.github/copilot-instructions.md`. Enabling automatic Copilot reviews requires a separate GitHub repository or organization setting.
+- A 98-case Django system test suite, Angular build/unit checks, and documented UAT/test evidence.
 
 ## Technology
 
@@ -85,7 +88,7 @@ Open `http://localhost:4200`. The Angular development proxy sends `/api` request
 
 ## Restore local demo access
 
-The seven role-demo accounts below are active in the supplied local database and use the shared **local-demo-only** password `QuickMartDemo2026!`. Do not use this password outside a classroom/demo environment.
+The eight role-demo accounts below are active in the supplied local database and use the shared **local-demo-only** password `QuickMartDemo2026!`. Do not use this password outside a classroom/demo environment.
 
 | Role | Email |
 | --- | --- |
@@ -96,6 +99,7 @@ The seven role-demo accounts below are active in the supplied local database and
 | Head Manager | `head.manager@quickmart.test` |
 | Security Manager | `security.manager@quickmart.test` |
 | Accountant | `accountant@quickmart.test` |
+| Database Administrator (superuser) | `dba@quickmart.test` |
 
 If these accounts are changed later (or to create the Accountant account after upgrading), restore only these demo accounts without deleting any users, orders, listings, tickets, or other data:
 
@@ -140,7 +144,7 @@ npm run build
 npm test -- --watch=false
 ```
 
-The latest backend run passed **91/91** tests on PostgreSQL 16 (and on SQLite), including **31 new tests** for moderation, accounting, backups, request filters, catalogue search, and login. The Angular suite has 6 tests. GitHub Actions runs everything on each push (`.github/workflows/ci.yml` in the repository root). Full coverage and UAT steps: [docs/SYSTEM_TEST_REPORT.md](docs/SYSTEM_TEST_REPORT.md).
+The latest backend run passed **98/98** tests on PostgreSQL 16 and on SQLite. The Angular suite has 8 tests. GitHub Actions runs everything on each push (`.github/workflows/ci.yml`), and CodeQL scans the code for security issues (`.github/workflows/codeql.yml`). Full coverage and UAT steps: [docs/SYSTEM_TEST_REPORT.md](docs/SYSTEM_TEST_REPORT.md).
 
 ## Backups
 
@@ -161,6 +165,7 @@ Details, scheduling, and SQLite → PostgreSQL migration: [docs/BACKUP_AND_RESTO
 - `GET/POST /api/wishlist/`, `DELETE /api/wishlist/<product_id>/` — customer wishlist. Filters: `search`, `category`, `availability=in_stock|out_of_stock`, `ordering=newest|oldest|name|price|-price`.
 - `GET/POST /api/waitlist/`, `DELETE /api/waitlist/<product_id>/` — zero-stock restock alerts. Same filters plus `status=all|active|notified`.
 - `GET /api/notifications/`, `PATCH /api/notifications/<id>/read/` — owner’s in-app notifications.
+- `GET /api/support-tickets/stats/?days=7|30|90` — support KPIs for support staff (first response, resolution, within-24h rates, by category, by staff, per day).
 - `GET/POST /api/support-tickets/`, `PATCH /api/support-tickets/<id>/` — customer-owned tickets and authorised staff triage. Filters: `search`, `status` (comma list), `category`, `date_from`, `date_to`, `assigned=me|unassigned` (staff), `ordering=updated|newest|oldest`.
 - `PATCH /api/users/<id>/role/` — Head Manager/administrator, or bounded Security Manager role control. Security changes need `reason`.
 - `PATCH /api/users/<id>/status/` — Security Manager/administrator with a required reason.

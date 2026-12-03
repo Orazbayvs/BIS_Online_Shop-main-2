@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuditLogEntry } from '../../models/api.models';
@@ -7,14 +8,14 @@ import { apiErrorMessage, collectionItems } from '../../utils/http';
 @Component({
   selector: 'app-security',
   standalone: true,
-  imports: [CommonModule],
+  imports: [TranslatePipe, CommonModule],
   template: `
     <main class="page container">
-      <header><div><p class="eyebrow">Security workspace</p><h1>Security center</h1><p>Review account and operational activity recorded by Online Shop.</p></div><button type="button" class="btn btn-secondary" (click)="load()" [disabled]="loading">Refresh log</button></header>
+      <header><div><p class="eyebrow">{{ "Security workspace" | translate }}</p><h1>{{ "Security center" | translate }}</h1><p>{{ "Review account and operational activity recorded by Online Shop." | translate }}</p></div><button type="button" class="btn btn-secondary" (click)="load()" [disabled]="loading">{{ "Refresh log" | translate }}</button></header>
       <p *ngIf="error" class="error" role="alert">{{ error }}</p>
-      <section *ngIf="loading" class="state">Loading audit events…</section>
-      <section *ngIf="!loading && !error && !entries.length" class="state"><h2>No events recorded</h2><p>New security-relevant activity will appear here.</p></section>
-      <section *ngIf="!loading && entries.length" class="table-wrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Event</th><th>Target</th><th>Details</th></tr></thead><tbody><tr *ngFor="let entry of entries"><td>{{ entry.created_at | date:'medium' }}</td><td>{{ entry.actor_email || actorLabel(entry) }}</td><td>{{ eventLabel(entry.event_type) }}</td><td>{{ targetLabel(entry) }}</td><td>{{ details(entry) }}</td></tr></tbody></table></section>
+      <section *ngIf="loading" class="state">{{ "Loading audit events…" | translate }}</section>
+      <section *ngIf="!loading && !error && !entries.length" class="state"><h2>{{ "No events recorded" | translate }}</h2><p>{{ "New security-relevant activity will appear here." | translate }}</p></section>
+      <section *ngIf="!loading && entries.length" class="table-wrap"><table><thead><tr><th>{{ "Time" | translate }}</th><th>{{ "Actor" | translate }}</th><th>{{ "Event" | translate }}</th><th>{{ "Target" | translate }}</th><th>{{ "Details" | translate }}</th></tr></thead><tbody><tr *ngFor="let entry of entries"><td>{{ entry.created_at | date:'medium' }}</td><td>{{ entry.actor_email || actorLabel(entry) }}</td><td>{{ eventLabel(entry.event_type) }}</td><td>{{ targetLabel(entry) }}</td><td>{{ details(entry) }}</td></tr></tbody></table></section>
     </main>
   `,
   styles: [`

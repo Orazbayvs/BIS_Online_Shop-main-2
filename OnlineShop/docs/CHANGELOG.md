@@ -1,11 +1,21 @@
+# Changelog — stage 4
+
+| Student ID | Work item | What was added |
+| --- | --- | --- |
+| 24B031758 | GitHub audit | **CodeQL** security scanning (`.github/workflows/codeql.yml`) for Python and TypeScript on every push, pull request, and weekly; findings appear in the repository's **Security → Code scanning** tab. Code-review guidance for automated GitHub reviews (`.github/copilot-instructions.md`). |
+| 24B031779 | Automatic review | Local, deterministic checks (`core/review_moderation.py`) publish routine reviews immediately; links, e-mail addresses, phone numbers, Luhn-valid card numbers, and profanity (English, Russian, Kazakh) keep a review private and send it to the moderation queue with the reason. Edits are checked again. |
+| 24B031670 | Backup time | `scripts/install-macos-backup-schedule.sh --time HH:MM[,HH:MM] --keep N` schedules daily backups at any chosen time(s); `--status` shows and `--remove` turns off the schedule. Times are validated; the Backups page shows how to schedule. |
+| 24B032151 | Support statistics | `/api/support-tickets/stats/?days=7|30|90` and a **Support statistics** panel on the Support desk: average and median first-response time, average resolution time, % replied and % resolved within 24 hours, resolution rate, requests waiting for a reply now, requests per day (chart), breakdown by category and by staff member. First-response time is stored per ticket (migration 0019). Dashboard shows the current unanswered queue (open / in progress only). |
+| 24B032020 | Languages | English, Russian, and Kazakh interface with a language switcher in the header; the choice is remembered. All visible texts, including statistics and payment notices, are translated. |
+
 # Changelog — stage 3
 
 ## New features (one per team member, stage 3 column)
 
 | Student ID | Work item | What was added |
 | --- | --- | --- |
-| 24B031758 | Site design / accounting (бухгалтерия) | New **Accountant** role; `/accounting` workspace with period presets, KPI cards (net revenue, booked sales, receivables, refunds, VAT 12 %, average order), income statement, breakdowns by payment method, month and category, payment ledger, CSV export (Excel-ready, formula-injection safe), and print view. Redesigned header: compact main navigation, account menu grouping each role's workspace links, notifications bell, search suggestions, mobile menu. Cleaner leadership dashboard with formatted money and status breakdowns. |
-| 24B031779 | Review checking (модерация отзывов) | Reviews posted or edited through the API start as **pending** and are hidden from the public and from ratings/Top products until a Sales or Head Manager approves them. Rejection requires a reason that only the author sees. Authors get an in-app notification for every decision; every decision is audited. `/reviews/moderation` queue with Waiting / Approved / Rejected / All tabs. |
+| 24B031758 | Site design / accounting (бухгалтерия) | New **Accountant** role; `/accounting` workspace with period presets, KPI cards (net revenue, booked sales, receivables, refunds, VAT 12 %, average order), income statement, breakdowns by payment method, month and category, payment ledger, CSV export (Excel-ready, formula-injection safe), and print view. Redesigned header: compact main navigation, account menu grouping each role's workspace links, notifications bell, search suggestions, mobile menu. Cleaner leadership dashboard with formatted money and status breakdowns. New modern blue visual theme (Inter font, blue accents, light slate background) across the whole site. |
+| 24B031779 | Review checking (модерация отзывов) | Deterministic local checks auto-publish routine reviews; links, contact/payment details, and obvious profanity remain private and enter the moderator queue. Managers can approve or reject flagged reviews; decisions and automated flags are audited. `/reviews/moderation` queue with Waiting / Approved / Rejected / All tabs. |
 | 24B031670 | Backup | `backup_db` (portable gzip JSON, optional SQLite snapshot, `--keep` rotation) and `restore_db` (confirmation flag + automatic safety backup) commands; Database Administrator `/backups` page and API to create, list, and download backups; audit events; [backup guide](BACKUP_AND_RESTORE.md). |
 | 24B032151 | CI | GitHub Actions pipeline: Django tests on **PostgreSQL 16** (primary job: engine check, migration check, `check --deploy`, migrate/seed/backup/restore smoke test) and on SQLite for compatibility, plus Angular production build and unit tests. 31 new backend tests and 5 new frontend tests. |
 | 24B032020 | Filter / search (requests) | **Request filters**: orders (status, payment method and status, period, total range, customer ID for staff; search by order number, product, delivery address), support tickets (status, category, period, "handled by me / nobody yet"; search by number, text, customer name), wishlist and waiting list (category, availability, waiting/notified; search by product, SKU, category), each with sorting, result count, and Clear. Filters respect permissions (customers only search their own records; warehouse cannot filter by payment or customer). Also catalogue filters for price range, minimum rating, and in-stock; new sorts (best rated, most popular, newest); search also matches exact SKU and category names; real pagination with result count and removable filter chips; type-ahead suggestions in the header and catalogue (`/api/products/suggest/`); `page_size` API parameter. |
@@ -34,8 +44,8 @@ PostgreSQL is now the default database (previously SQLite unless `DATABASE_URL` 
 
 ```powershell
 python -m pip install -r requirements.txt
-python configdrf/manage.py migrate          # adds migration 0018 (accountant role + review moderation)
-python configdrf/manage.py bootstrap_demo_accounts --password 'QuickMartDemo2026!'   # creates accountant@quickmart.test; existing accounts untouched
+python configdrf/manage.py migrate          # adds migration 0019 (support first-response time)
+python configdrf/manage.py bootstrap_demo_accounts --password 'QuickMartDemo2026!'   # creates accountant@ and the dba@ superuser; existing accounts untouched
 ```
 
-Existing reviews are migrated as **approved**, so current ratings do not change. New and edited reviews go through moderation.
+Existing reviews remain **approved**, so current ratings do not change. New and edited reviews are automatically checked; only flagged items require a manager decision.

@@ -209,6 +209,26 @@ export interface ModerationQueue {
   results: ModerationReview[];
 }
 
+export interface SupportStatistics {
+  period_days: number;
+  target_hours: number;
+  created: number;
+  by_status: Record<string, number>;
+  active_now: number;
+  unanswered_now: number;
+  answered: number;
+  resolved: number;
+  average_first_response_minutes: number | null;
+  median_first_response_minutes: number | null;
+  average_resolution_minutes: number | null;
+  first_response_within_target_percent: number | null;
+  resolved_within_target_percent: number | null;
+  resolution_rate_percent: number | null;
+  by_category: Array<{ category: string; label: string; created: number; active: number; resolved: number; average_first_response_minutes: number | null }>;
+  by_staff: Array<{ name: string; handled: number; resolved: number; average_first_response_minutes: number | null }>;
+  daily: Array<{ date: string; created: number; resolved: number }>;
+}
+
 export interface ProductSuggestion {
   id: number;
   name: string;

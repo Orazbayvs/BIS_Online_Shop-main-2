@@ -1,6 +1,7 @@
 """Tests for review moderation, accounting, backups, catalogue search, and login fixes."""
 
 import gzip
+from datetime import timedelta
 import json
 import shutil
 import tempfile
@@ -25,6 +26,7 @@ from .models import (
     ProductReview,
     SecurityAuditLog,
 )
+from .review_moderation import assess_review
 
 User = get_user_model()
 
@@ -84,8 +86,19 @@ class ReviewModerationTests(FeatureTestBase):
             {'rating': rating, 'comment': comment}, format='json',
         )
 
-    def test_new_review_is_pending_hidden_from_public_but_visible_to_author(self):
-        created = self.post_review()
+    def test_routine_review_is_automatically_published(self):
+        created = self.post_review(comment='Comfortable and works well.')
+        self.client.force_authenticate(self.other_buyer)
+        public_view = self.client.get(f'/api/products/{self.headphones.id}/reviews/')
+        product = self.client.get(f'/api/products/{self.headphones.id}/')
+
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.data['status'], 'approved')
+        self.assertEqual(len(public_view.data), 1)
+        self.assertEqual(product.data['rating_count'], 1)
+
+    def test_risky_review_stays_pending_and_hidden_from_public(self):
+        created = self.post_review(comment='Contact me at buyer@example.com')
         own_view = self.client.get(f'/api/products/{self.headphones.id}/reviews/')
         self.client.force_authenticate(self.other_buyer)
         public_view = self.client.get(f'/api/products/{self.headphones.id}/reviews/')
@@ -93,12 +106,27 @@ class ReviewModerationTests(FeatureTestBase):
 
         self.assertEqual(created.status_code, 201)
         self.assertEqual(created.data['status'], 'pending')
+        self.assertIn('email address', created.data['moderation_note'])
         self.assertEqual(len(own_view.data), 1)
         self.assertEqual(public_view.data, [])
         self.assertEqual(product.data['rating_count'], 0)
 
+    def test_automatic_review_checks_flag_links_contact_card_data_and_profanity(self):
+        comments = (
+            'Visit https://example.com',
+            'Write to buyer@example.com',
+            'Call +1 (202) 555-0182',
+            'Card number 4111 1111 1111 1111',
+            'This product is shit.',
+        )
+        for comment in comments:
+            with self.subTest(comment=comment):
+                status, flags = assess_review(comment)
+                self.assertEqual(status, ProductReview.STATUS_PENDING)
+                self.assertTrue(flags)
+
     def test_manager_approves_review_customer_is_notified_and_rating_counts(self):
-        review_id = self.post_review(rating=5).data['id']
+        review_id = self.post_review(rating=5, comment='Contact me at buyer@example.com').data['id']
         self.client.force_authenticate(self.manager)
         queue = self.client.get('/api/reviews/moderation/')
         approved = self.client.patch(f'/api/reviews/{review_id}/moderate/', {'status': 'approved'}, format='json')
@@ -119,7 +147,7 @@ class ReviewModerationTests(FeatureTestBase):
         self.assertTrue(SecurityAuditLog.objects.filter(event_type='product_review_moderated').exists())
 
     def test_rejection_requires_reason_and_author_sees_it(self):
-        review_id = self.post_review().data['id']
+        review_id = self.post_review(comment='Call me at +1 (202) 555-0182').data['id']
         self.client.force_authenticate(self.manager)
         missing_reason = self.client.patch(f'/api/reviews/{review_id}/moderate/', {'status': 'rejected'}, format='json')
         rejected = self.client.patch(
@@ -134,7 +162,7 @@ class ReviewModerationTests(FeatureTestBase):
         self.assertEqual(own_view.data[0]['status'], 'rejected')
         self.assertEqual(own_view.data[0]['moderation_note'], 'Contains a phone number')
 
-    def test_editing_approved_review_sends_it_back_to_moderation(self):
+    def test_editing_approved_review_runs_automatic_checks_again(self):
         review = ProductReview.objects.create(product=self.headphones, user=self.buyer, rating=5)
         self.client.force_authenticate(self.buyer)
         edited = self.client.patch(
@@ -143,8 +171,22 @@ class ReviewModerationTests(FeatureTestBase):
         review.refresh_from_db()
 
         self.assertEqual(edited.status_code, 200)
-        self.assertEqual(review.status, 'pending')
+        self.assertEqual(review.status, 'approved')
         self.assertEqual(review.comment, '')
+        self.assertEqual(self.client.get(f'/api/products/{self.headphones.id}/').data['rating_count'], 1)
+
+    def test_editing_review_with_risk_signal_sends_it_to_moderation(self):
+        review = ProductReview.objects.create(product=self.headphones, user=self.buyer, rating=5)
+        self.client.force_authenticate(self.buyer)
+        edited = self.client.patch(
+            f'/api/products/{self.headphones.id}/reviews/{review.id}/',
+            {'comment': 'Visit https://example.com'},
+            format='json',
+        )
+        review.refresh_from_db()
+
+        self.assertEqual(edited.status_code, 200)
+        self.assertEqual(review.status, ProductReview.STATUS_PENDING)
         self.assertEqual(self.client.get(f'/api/products/{self.headphones.id}/').data['rating_count'], 0)
 
     def test_only_sales_or_head_managers_can_moderate(self):
@@ -161,7 +203,7 @@ class ReviewModerationTests(FeatureTestBase):
         ).status_code, 200)
 
     def test_dashboard_reports_pending_reviews(self):
-        self.post_review()
+        self.post_review(comment='Visit https://example.com')
         self.client.force_authenticate(self.head)
         self.assertEqual(self.client.get('/api/dashboard/overview/').data['pending_reviews'], 1)
 
@@ -500,3 +542,87 @@ class RequestFilterTests(FeatureTestBase):
         self.assertEqual(ids('?status=active'), {waiting.id})
         self.assertEqual(ids('?status=notified'), {notified.id})
         self.assertEqual(self.client.get('/api/waitlist/?status=old').status_code, 400)
+
+
+class SupportStatisticsTests(FeatureTestBase):
+    """KPIs for the support team: response and resolution times, categories, staff, trend."""
+
+    def ticket(self, subject, *, category='general', status='Open', created_minutes_ago=60,
+               first_response_after=None, resolved_after=None, handled_by=None, response=''):
+        from .models import SupportTicket
+        ticket = SupportTicket.objects.create(
+            customer=self.buyer, subject=subject, message='Please help with this request.',
+            category=category, status=status, handled_by=handled_by, response=response,
+        )
+        created = timezone.now() - timedelta(minutes=created_minutes_ago)
+        SupportTicket.objects.filter(pk=ticket.pk).update(
+            created_at=created,
+            first_response_at=created + timedelta(minutes=first_response_after) if first_response_after is not None else None,
+            resolved_at=created + timedelta(minutes=resolved_after) if resolved_after is not None else None,
+        )
+        return ticket
+
+    def setUp(self):
+        super().setUp()
+        # Answered in 30 min, resolved in 2 h (within target)
+        self.ticket('Late parcel', category='order', status='Resolved', created_minutes_ago=600,
+                    first_response_after=30, resolved_after=120, handled_by=self.manager, response='Sent.')
+        # Answered in 90 min, resolved after 2 days (outside target)
+        self.ticket('Broken kettle', category='product', status='Closed', created_minutes_ago=4000,
+                    first_response_after=90, resolved_after=2880, handled_by=self.manager, response='Replaced.')
+        # Answered after 26 h, still in progress
+        self.ticket('Cannot log in', category='account', status='In Progress', created_minutes_ago=2000,
+                    first_response_after=1560, handled_by=self.head, response='Checking.')
+        # No reply yet
+        self.ticket('Where is my order', category='order', created_minutes_ago=30)
+        # Outside a 7-day period
+        self.ticket('Old question', created_minutes_ago=60 * 24 * 20)
+
+    def stats(self, user=None, days=30):
+        self.client.force_authenticate(user or self.manager)
+        return self.client.get(f'/api/support-tickets/stats/?days={days}')
+
+    def test_support_kpis(self):
+        response = self.stats()
+        data = response.data
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(data['created'], 5)
+        self.assertEqual(data['answered'], 3)
+        self.assertEqual(data['resolved'], 2)
+        self.assertEqual(data['average_first_response_minutes'], 560.0)   # (30 + 90 + 1560) / 3
+        self.assertEqual(data['median_first_response_minutes'], 90.0)
+        self.assertEqual(data['average_resolution_minutes'], 1500.0)      # (120 + 2880) / 2
+        self.assertEqual(data['first_response_within_target_percent'], 66.7)
+        self.assertEqual(data['resolved_within_target_percent'], 50.0)
+        self.assertEqual(data['resolution_rate_percent'], 40.0)
+        self.assertEqual(data['active_now'], 3)
+        self.assertEqual(data['unanswered_now'], 2)
+
+    def test_breakdown_by_category_staff_and_day(self):
+        data = self.stats().data
+        order = next(row for row in data['by_category'] if row['category'] == 'order')
+        self.assertEqual((order['created'], order['active'], order['resolved']), (2, 1, 1))
+        self.assertEqual(order['average_first_response_minutes'], 30.0)
+        self.assertEqual(data['by_category'][0]['category'], 'order')  # most tickets first
+        manager_row = next(row for row in data['by_staff'] if row['handled'] == 2)
+        self.assertEqual(manager_row['resolved'], 2)
+        self.assertEqual(manager_row['average_first_response_minutes'], 60.0)
+        self.assertEqual(len(data['daily']), 14)
+        self.assertEqual(sum(day['created'] for day in data['daily']), 4)
+        self.assertTrue(all('@' not in row['name'] for row in data['by_staff']))
+
+    def test_period_filter_and_validation(self):
+        self.assertEqual(self.stats(days=7).data['created'], 4)
+        self.assertEqual(len(self.stats(days=7).data['daily']), 7)
+        self.assertEqual(self.stats(days=90).data['created'], 5)
+        self.assertEqual(self.stats(days=10).status_code, 400)
+        self.assertEqual(self.stats(days='abc').status_code, 400)
+
+    def test_only_support_staff_can_view_statistics(self):
+        for user in (self.buyer, self.warehouse, self.accountant):
+            self.assertEqual(self.stats(user).status_code, 403)
+        for user in (self.manager, self.head, self.security, self.admin):
+            self.assertEqual(self.stats(user).status_code, 200)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get('/api/support-tickets/stats/').status_code, 401)

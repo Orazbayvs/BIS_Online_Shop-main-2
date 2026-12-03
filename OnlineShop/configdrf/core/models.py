@@ -136,9 +136,9 @@ class Product(models.Model):
 class ProductReview(models.Model):
     """One customer review per product, with a deliberately small public footprint.
 
-    Reviews submitted or edited through the API start as ``pending`` and become
-    public only after a moderator approves them. The model default stays
-    ``approved`` so administrator-created and pre-moderation records keep working.
+    Routine API submissions are approved automatically; content with clear risk
+    signals stays pending for a moderator. The model default stays ``approved``
+    so administrator-created and pre-moderation records keep working.
     """
 
     STATUS_PENDING = 'pending'
@@ -358,6 +358,7 @@ class SupportTicket(models.Model):
     response = models.TextField(max_length=4000, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    first_response_at = models.DateTimeField(null=True, blank=True, db_index=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

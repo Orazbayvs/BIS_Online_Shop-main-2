@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -10,80 +11,80 @@ import { apiErrorMessage } from '../../utils/http';
 @Component({
   selector: 'app-accounting',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <main class="ws-page container">
       <header class="ws-header">
         <div>
-          <p class="ws-eyebrow">Accounting</p>
-          <h1>Bookkeeping and finance</h1>
-          <p>Sales, collected payments, refunds, receivables, and VAT for the selected period. Figures come from order payment records.</p>
+          <p class="ws-eyebrow">{{ "Accounting" | translate }}</p>
+          <h1>{{ "Bookkeeping and finance" | translate }}</h1>
+          <p>{{ "Sales, collected payments, refunds, receivables, and VAT for the selected period. Figures come from order payment records." | translate }}</p>
         </div>
         <div class="ws-actions">
-          <button type="button" class="btn btn-secondary" (click)="print()"><i class="fas fa-print" aria-hidden="true"></i> Print</button>
+          <button type="button" class="btn btn-secondary" (click)="print()"><i class="fas fa-print" aria-hidden="true"></i> {{ "Print" | translate }}</button>
           <button type="button" class="btn btn-primary" (click)="exportCsv()" [disabled]="exporting">
-            <i class="fas fa-file-csv" aria-hidden="true"></i> {{ exporting ? 'Preparing…' : 'Export ledger (CSV)' }}
+            <i class="fas fa-file-csv" aria-hidden="true"></i> {{ exporting ? 'Preparing…' : 'Export ledger (CSV)' | translate }}
           </button>
         </div>
       </header>
 
-      <form class="ws-toolbar no-print" (ngSubmit)="load()" aria-label="Report period">
-        <label>From<input type="date" name="date_from" [(ngModel)]="dateFrom" required></label>
-        <label>To<input type="date" name="date_to" [(ngModel)]="dateTo" required></label>
-        <label>Payment status
+      <form class="ws-toolbar no-print" (ngSubmit)="load()" [attr.aria-label]='"Report period" | translate'>
+        <label>{{ "From" | translate }}<input type="date" name="date_from" [(ngModel)]="dateFrom" required></label>
+        <label>{{ "To" | translate }}<input type="date" name="date_to" [(ngModel)]="dateTo" required></label>
+        <label>{{ "Payment status" | translate }}
           <select name="status" [(ngModel)]="status">
-            <option value="">All statuses</option>
+            <option value="">{{ "All statuses" | translate }}</option>
             <option *ngFor="let option of statuses" [value]="option">{{ option }}</option>
           </select>
         </label>
-        <label>Method
+        <label>{{ "Method" | translate }}
           <select name="method" [(ngModel)]="method">
-            <option value="">All methods</option>
+            <option value="">{{ "All methods" | translate }}</option>
             <option *ngFor="let option of methods" [value]="option.value">{{ option.label }}</option>
           </select>
         </label>
-        <button class="btn btn-primary btn-sm" type="submit" [disabled]="loading">Apply</button>
+        <button class="btn btn-primary btn-sm" type="submit" [disabled]="loading">{{ "Apply" | translate }}</button>
         <span class="presets">
-          <button type="button" class="link" (click)="preset('month')">This month</button>
-          <button type="button" class="link" (click)="preset('30')">Last 30 days</button>
-          <button type="button" class="link" (click)="preset('quarter')">This quarter</button>
-          <button type="button" class="link" (click)="preset('year')">This year</button>
+          <button type="button" class="link" (click)="preset('month')">{{ "This month" | translate }}</button>
+          <button type="button" class="link" (click)="preset('30')">{{ "Last 30 days" | translate }}</button>
+          <button type="button" class="link" (click)="preset('quarter')">{{ "This quarter" | translate }}</button>
+          <button type="button" class="link" (click)="preset('year')">{{ "This year" | translate }}</button>
         </span>
       </form>
 
       <p *ngIf="error" class="ws-message error" role="alert">{{ error }}</p>
-      <section *ngIf="loading" class="ws-empty" aria-live="polite">Calculating…</section>
+      <section *ngIf="loading" class="ws-empty" aria-live="polite">{{ "Calculating…" | translate }}</section>
 
       <ng-container *ngIf="!loading && summary">
-        <p class="period">Period: <strong>{{ summary.period.date_from | date:'mediumDate' }} – {{ summary.period.date_to | date:'mediumDate' }}</strong></p>
-        <section class="kpi-grid" aria-label="Key figures">
-          <article class="kpi accent"><span>Net revenue (collected)</span><strong>{{ money(summary.collected) }}</strong><small>{{ summary.paid_payment_count }} paid payments</small></article>
-          <article class="kpi"><span>Booked sales</span><strong>{{ money(summary.booked_sales) }}</strong><small>{{ summary.order_count }} active orders</small></article>
-          <article class="kpi"><span>Receivables</span><strong>{{ money(summary.receivables) }}</strong><small>{{ summary.pending_payment_count }} awaiting payment</small></article>
-          <article class="kpi"><span>Refunded</span><strong>{{ money(summary.refunded) }}</strong><small>{{ summary.refunded_payment_count }} refunds</small></article>
+        <p class="period">{{ "Period:" | translate }} <strong>{{ summary.period.date_from | date:'mediumDate' }} – {{ summary.period.date_to | date:'mediumDate' }}</strong></p>
+        <section class="kpi-grid" [attr.aria-label]='"Key figures" | translate'>
+          <article class="kpi accent"><span>{{ "Net revenue (collected)" | translate }}</span><strong>{{ money(summary.collected) }}</strong><small>{{ summary.paid_payment_count }} paid payments</small></article>
+          <article class="kpi"><span>{{ "Booked sales" | translate }}</span><strong>{{ money(summary.booked_sales) }}</strong><small>{{ summary.order_count }} active orders</small></article>
+          <article class="kpi"><span>{{ "Receivables" | translate }}</span><strong>{{ money(summary.receivables) }}</strong><small>{{ summary.pending_payment_count }} awaiting payment</small></article>
+          <article class="kpi"><span>{{ "Refunded" | translate }}</span><strong>{{ money(summary.refunded) }}</strong><small>{{ summary.refunded_payment_count }} refunds</small></article>
           <article class="kpi"><span>VAT included ({{ summary.vat_rate }}%)</span><strong>{{ money(summary.vat_included) }}</strong><small>Net of VAT: {{ money(summary.net_revenue_excluding_vat) }}</small></article>
-          <article class="kpi"><span>Average order</span><strong>{{ money(summary.average_order_value) }}</strong><small>{{ summary.cancelled_order_count }} cancelled ({{ money(summary.cancelled_value) }})</small></article>
+          <article class="kpi"><span>{{ "Average order" | translate }}</span><strong>{{ money(summary.average_order_value) }}</strong><small>{{ summary.cancelled_order_count }} cancelled ({{ money(summary.cancelled_value) }})</small></article>
         </section>
 
         <div class="ws-grid">
           <section class="ws-card" aria-labelledby="pl-title">
-            <h2 id="pl-title">Income statement</h2>
+            <h2 id="pl-title">{{ "Income statement" | translate }}</h2>
             <table class="ws-table">
               <tbody>
-                <tr><td>Gross receipts</td><td class="num">{{ money(summary.gross_receipts) }}</td></tr>
-                <tr><td>− Refunds to customers</td><td class="num">{{ money(summary.refunded) }}</td></tr>
-                <tr><td>= Net revenue (incl. VAT)</td><td class="num">{{ money(summary.net_revenue) }}</td></tr>
+                <tr><td>{{ "Gross receipts" | translate }}</td><td class="num">{{ money(summary.gross_receipts) }}</td></tr>
+                <tr><td>{{ "− Refunds to customers" | translate }}</td><td class="num">{{ money(summary.refunded) }}</td></tr>
+                <tr><td>{{ "= Net revenue (incl. VAT)" | translate }}</td><td class="num">{{ money(summary.net_revenue) }}</td></tr>
                 <tr><td>− VAT payable ({{ summary.vat_rate }}%)</td><td class="num">{{ money(summary.vat_included) }}</td></tr>
               </tbody>
-              <tfoot><tr><td>Net revenue excluding VAT</td><td class="num">{{ money(summary.net_revenue_excluding_vat) }}</td></tr></tfoot>
+              <tfoot><tr><td>{{ "Net revenue excluding VAT" | translate }}</td><td class="num">{{ money(summary.net_revenue_excluding_vat) }}</td></tr></tfoot>
             </table>
             <p class="hint">Failed or declined payments ({{ money(summary.failed_payments) }}) are not income and are excluded.</p>
           </section>
 
           <section class="ws-card" aria-labelledby="method-title">
-            <h2 id="method-title">By payment method</h2>
+            <h2 id="method-title">{{ "By payment method" | translate }}</h2>
             <table class="ws-table">
-              <thead><tr><th>Method</th><th class="num">Payments</th><th class="num">Collected</th><th class="num">Pending</th><th class="num">Refunded</th></tr></thead>
+              <thead><tr><th>{{ "Method" | translate }}</th><th class="num">{{ "Payments" | translate }}</th><th class="num">{{ "Collected" | translate }}</th><th class="num">{{ "Pending" | translate }}</th><th class="num">{{ "Refunded" | translate }}</th></tr></thead>
               <tbody>
                 <tr *ngFor="let row of summary.by_payment_method">
                   <td>{{ row.label }}</td><td class="num">{{ row.count }}</td><td class="num">{{ money(row.collected) }}</td>
@@ -96,10 +97,10 @@ import { apiErrorMessage } from '../../utils/http';
 
         <div class="ws-grid">
           <section class="ws-card" aria-labelledby="month-title">
-            <h2 id="month-title">Monthly breakdown</h2>
-            <p *ngIf="!summary.by_month.length" class="hint">No orders in this period.</p>
+            <h2 id="month-title">{{ "Monthly breakdown" | translate }}</h2>
+            <p *ngIf="!summary.by_month.length" class="hint">{{ "No orders in this period." | translate }}</p>
             <table *ngIf="summary.by_month.length" class="ws-table">
-              <thead><tr><th>Month</th><th class="num">Orders</th><th class="num">Booked</th><th class="num">Collected</th><th>Share</th></tr></thead>
+              <thead><tr><th>{{ "Month" | translate }}</th><th class="num">{{ "Orders" | translate }}</th><th class="num">{{ "Booked" | translate }}</th><th class="num">{{ "Collected" | translate }}</th><th>{{ "Share" | translate }}</th></tr></thead>
               <tbody>
                 <tr *ngFor="let row of summary.by_month">
                   <td>{{ row.month | date:'MMMM y' }}</td><td class="num">{{ row.orders }}</td>
@@ -111,10 +112,10 @@ import { apiErrorMessage } from '../../utils/http';
           </section>
 
           <section class="ws-card" aria-labelledby="category-title">
-            <h2 id="category-title">Collected revenue by category</h2>
-            <p *ngIf="!summary.by_category.length" class="hint">No paid sales in this period.</p>
+            <h2 id="category-title">{{ "Collected revenue by category" | translate }}</h2>
+            <p *ngIf="!summary.by_category.length" class="hint">{{ "No paid sales in this period." | translate }}</p>
             <table *ngIf="summary.by_category.length" class="ws-table">
-              <thead><tr><th>Category</th><th class="num">Units</th><th class="num">Collected</th><th>Share</th></tr></thead>
+              <thead><tr><th>{{ "Category" | translate }}</th><th class="num">{{ "Units" | translate }}</th><th class="num">{{ "Collected" | translate }}</th><th>{{ "Share" | translate }}</th></tr></thead>
               <tbody>
                 <tr *ngFor="let row of summary.by_category">
                   <td>{{ row.category }}</td><td class="num">{{ row.units }}</td><td class="num">{{ money(row.collected) }}</td>
@@ -126,11 +127,11 @@ import { apiErrorMessage } from '../../utils/http';
         </div>
 
         <section class="ws-card" aria-labelledby="ledger-title">
-          <h2 id="ledger-title">Payment ledger <small>({{ transactionCount }} {{ transactionCount === 1 ? 'entry' : 'entries' }}<ng-container *ngIf="transactionCount > transactions.length">, newest {{ transactions.length }} shown — export CSV for all</ng-container>)</small></h2>
-          <p *ngIf="!transactions.length" class="hint">No payments match these filters.</p>
+          <h2 id="ledger-title">{{ "Payment ledger" | translate }} <small>({{ transactionCount }} {{ transactionCount === 1 ? 'entry' : 'entries' | translate }}<ng-container *ngIf="transactionCount > transactions.length">, newest {{ transactions.length }} shown — export CSV for all</ng-container>)</small></h2>
+          <p *ngIf="!transactions.length" class="hint">{{ "No payments match these filters." | translate }}</p>
           <div class="ws-table-wrap" *ngIf="transactions.length">
             <table class="ws-table">
-              <thead><tr><th>Order</th><th>Date</th><th>Customer ID</th><th>Method</th><th>Order status</th><th>Payment</th><th class="num">Amount</th></tr></thead>
+              <thead><tr><th>{{ "Order" | translate }}</th><th>{{ "Date" | translate }}</th><th>{{ "Customer ID" | translate }}</th><th>{{ "Method" | translate }}</th><th>{{ "Order status" | translate }}</th><th>{{ "Payment" | translate }}</th><th class="num">{{ "Amount" | translate }}</th></tr></thead>
               <tbody>
                 <tr *ngFor="let row of transactions">
                   <td>#{{ row.order_id }}</td>

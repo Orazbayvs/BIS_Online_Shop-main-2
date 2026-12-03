@@ -2,6 +2,7 @@ from django.urls import path
 
 from .accounting import AccountingExport, AccountingSummary, AccountingTransactions
 from .backup import BackupDownload, BackupList
+from .support_stats import SupportStatistics
 from .views import (
     CategoryDetail,
     CategoryList,
@@ -66,6 +67,7 @@ urlpatterns = [
     path('notifications/', CustomerNotificationList.as_view()),
     path('notifications/<int:id>/read/', CustomerNotificationRead.as_view()),
     path('support-tickets/', SupportTicketList.as_view()),
+    path('support-tickets/stats/', SupportStatistics.as_view()),
     path('support-tickets/<int:id>/', SupportTicketDetail.as_view()),
     path('reports/sales/', SalesReport.as_view()),
     path('dashboard/overview/', DashboardOverview.as_view()),

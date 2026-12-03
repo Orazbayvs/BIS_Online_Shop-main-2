@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,34 +10,34 @@ import { apiErrorMessage } from '../../utils/http';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <main class="profile-page container">
       <section class="profile-card">
-        <p class="eyebrow">Online Shop account</p><h1>My profile</h1>
+        <p class="eyebrow">{{ "Online Shop account" | translate }}</p><h1>{{ "My profile" | translate }}</h1>
         <p *ngIf="message" [class.error]="hasError" class="message" role="status">{{ message }}</p>
-        <p *ngIf="loading" class="loading">Loading your profile…</p>
+        <p *ngIf="loading" class="loading">{{ "Loading your profile…" | translate }}</p>
         <form *ngIf="profile" #profileForm="ngForm" (ngSubmit)="save()">
           <div class="two-column">
-            <label>First name<input name="first_name" [(ngModel)]="profile.first_name" required maxlength="150" autocomplete="given-name"></label>
-            <label>Last name<input name="last_name" [(ngModel)]="profile.last_name" required maxlength="150" autocomplete="family-name"></label>
+            <label>{{ "First name" | translate }}<input name="first_name" [(ngModel)]="profile.first_name" required maxlength="150" autocomplete="given-name"></label>
+            <label>{{ "Last name" | translate }}<input name="last_name" [(ngModel)]="profile.last_name" required maxlength="150" autocomplete="family-name"></label>
           </div>
-          <label>Email address<input name="email" type="email" [(ngModel)]="profile.email" required maxlength="254" autocomplete="email"></label>
-          <label>Phone <span>(optional)</span><input name="phone" type="tel" [(ngModel)]="profile.phone" maxlength="20" autocomplete="tel"></label>
-          <label>Delivery address<input name="address" [(ngModel)]="profile.address" required maxlength="200" autocomplete="street-address"></label>
-          <p class="role-note">Account role: <strong>{{ roleLabel(profile.role) }}</strong>. Role changes are managed by authorized staff.</p>
-          <button class="btn btn-primary" type="submit" [disabled]="saving || profileForm.invalid">{{ saving ? 'Saving…' : 'Save profile' }}</button>
+          <label>{{ "Email address" | translate }}<input name="email" type="email" [(ngModel)]="profile.email" required maxlength="254" autocomplete="email"></label>
+          <label>{{ "Phone" | translate }} <span>{{ "(optional)" | translate }}</span><input name="phone" type="tel" [(ngModel)]="profile.phone" maxlength="20" autocomplete="tel"></label>
+          <label>{{ "Delivery address" | translate }}<input name="address" [(ngModel)]="profile.address" required maxlength="200" autocomplete="street-address"></label>
+          <p class="role-note">{{ "Account role:" | translate }} <strong>{{ roleLabel(profile.role) }}</strong>{{ ". Role changes are managed by authorized staff." | translate }}</p>
+          <button class="btn btn-primary" type="submit" [disabled]="saving || profileForm.invalid">{{ saving ? 'Saving…' : 'Save profile' | translate }}</button>
         </form>
       </section>
 
       <section class="profile-card password-card" *ngIf="profile">
-        <h2>Change password</h2>
-        <p class="helper">Use a unique password with at least 8 characters.</p>
+        <h2>{{ "Change password" | translate }}</h2>
+        <p class="helper">{{ "Use a unique password with at least 8 characters." | translate }}</p>
         <p *ngIf="passwordMessage" [class.error]="passwordError" class="message" role="status">{{ passwordMessage }}</p>
         <form #passwordForm="ngForm" (ngSubmit)="changePassword()">
-          <label>Current password<input name="currentPassword" type="password" [(ngModel)]="currentPassword" required autocomplete="current-password"></label>
-          <label>New password<input name="newPassword" type="password" [(ngModel)]="newPassword" required minlength="8" autocomplete="new-password"></label>
-          <button class="btn btn-secondary" type="submit" [disabled]="passwordSaving || passwordForm.invalid">{{ passwordSaving ? 'Updating…' : 'Update password' }}</button>
+          <label>{{ "Current password" | translate }}<input name="currentPassword" type="password" [(ngModel)]="currentPassword" required autocomplete="current-password"></label>
+          <label>{{ "New password" | translate }}<input name="newPassword" type="password" [(ngModel)]="newPassword" required minlength="8" autocomplete="new-password"></label>
+          <button class="btn btn-secondary" type="submit" [disabled]="passwordSaving || passwordForm.invalid">{{ passwordSaving ? 'Updating…' : 'Update password' | translate }}</button>
         </form>
       </section>
     </main>

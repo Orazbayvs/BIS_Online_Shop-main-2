@@ -6,6 +6,8 @@ from django.db.models import (
     Avg,
     Count,
     DecimalField,
+    DurationField,
+    ExpressionWrapper,
     F,
     FloatField,
     IntegerField,
@@ -51,6 +53,8 @@ from .models import (
     WaitlistItem,
     WishlistItem,
 )
+from .review_moderation import assess_review
+from .support_stats import unanswered_active_tickets
 from .serializers import (
     AccountDirectorySerializer,
     AccountStatusSerializer,
@@ -607,6 +611,7 @@ class ProductReviewList(APIView):
             raise ValidationError({'detail': 'Only rating and comment can be submitted for a review.'})
         serializer = ProductReviewSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
+        review_status, flags = assess_review(serializer.validated_data.get('comment', ''))
         try:
             # Keep the unique database constraint as the final authority when two
             # browser requests arrive at the same time.
@@ -614,7 +619,9 @@ class ProductReviewList(APIView):
                 review = serializer.save(
                     product=product,
                     user=request.user,
-                    status=ProductReview.STATUS_PENDING,
+                    status=review_status,
+                    moderated_at=timezone.now() if not flags else None,
+                    moderation_note=f"Automatic review check: {', '.join(flags)}"[:250] if flags else '',
                 )
         except IntegrityError as exc:
             raise ValidationError({
@@ -625,7 +632,12 @@ class ProductReviewList(APIView):
             actor=request.user,
             target_user=request.user,
             product=product,
-            metadata={'review_id': review.id, 'rating': review.rating, 'status': review.status},
+            metadata={
+                'review_id': review.id,
+                'rating': review.rating,
+                'status': review.status,
+                'automatic_review_flags': flags,
+            },
         )
         return Response(
             ProductReviewSerializer(review, context={'request': request}).data,
@@ -663,19 +675,26 @@ class ProductReviewDetail(APIView):
             context={'request': request},
         )
         serializer.is_valid(raise_exception=True)
-        # Any customer edit is published again only after a new moderation check.
+        review_status, flags = assess_review(
+            serializer.validated_data.get('comment', review.comment)
+        )
         updated_review = serializer.save(
-            status=ProductReview.STATUS_PENDING,
+            status=review_status,
             moderated_by=None,
-            moderated_at=None,
-            moderation_note='',
+            moderated_at=timezone.now() if not flags else None,
+            moderation_note=f"Automatic review check: {', '.join(flags)}"[:250] if flags else '',
         )
         record_audit_event(
             'product_review_updated',
             actor=request.user,
             target_user=request.user,
             product=review.product,
-            metadata={'review_id': review.id, 'rating': updated_review.rating},
+            metadata={
+                'review_id': review.id,
+                'rating': updated_review.rating,
+                'status': updated_review.status,
+                'automatic_review_flags': flags,
+            },
         )
         return Response(ProductReviewSerializer(updated_review, context={'request': request}).data)
 
@@ -1111,6 +1130,9 @@ class SupportTicketDetail(APIView):
         if 'response' in updates:
             ticket.response = updates['response']
             changed_fields.append('response')
+            if ticket.first_response_at is None:
+                ticket.first_response_at = timezone.now()
+                changed_fields.append('first_response_at')
         ticket.handled_by = request.user
         changed_fields.append('handled_by')
         if new_status in (SupportTicket.STATUS_RESOLVED, SupportTicket.STATUS_CLOSED):
@@ -1450,7 +1472,8 @@ class DashboardOverview(APIView):
     permission_classes = [IsHeadManager]
 
     def get(self, request):
-        since = timezone.now() - timedelta(days=30)
+        now = timezone.now()
+        since = now - timedelta(days=30)
         completed_orders = Order.objects.filter(
             order_date__gte=since,
             status__in=COMPLETED_ORDER_STATUSES,
@@ -1464,6 +1487,20 @@ class DashboardOverview(APIView):
             row['status']: row['count']
             for row in SupportTicket.objects.values('status').annotate(count=Count('id'))
         }
+        average_first_response = SupportTicket.objects.filter(
+            first_response_at__gte=since,
+            first_response_at__lte=now,
+        ).aggregate(
+            average=Avg(ExpressionWrapper(
+                F('first_response_at') - F('created_at'),
+                output_field=DurationField(),
+            )),
+        )['average']
+        average_first_response_minutes = (
+            round(max(0, average_first_response.total_seconds() / 60), 1)
+            if average_first_response is not None
+            else None
+        )
         products = Product.objects.all()
         return Response({
             'period_days': 30,
@@ -1481,6 +1518,9 @@ class DashboardOverview(APIView):
             'open_support_tickets': SupportTicket.objects.filter(
                 status__in=(SupportTicket.STATUS_OPEN, SupportTicket.STATUS_IN_PROGRESS),
             ).count(),
+            # Only the current queue: open / in-progress tickets nobody has replied to yet.
+            'unanswered_support_tickets': unanswered_active_tickets(),
+            'average_first_response_minutes_last_30_days': average_first_response_minutes,
             'pending_reviews': ProductReview.objects.filter(
                 status=ProductReview.STATUS_PENDING,
             ).count(),

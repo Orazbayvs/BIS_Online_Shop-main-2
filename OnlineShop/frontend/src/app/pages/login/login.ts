@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8,23 +9,23 @@ import { apiErrorMessage } from '../../utils/http';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [TranslatePipe, CommonModule, FormsModule, RouterLink],
   template: `
     <main class="auth-page">
       <section class="auth-card">
-        <p class="eyebrow">Online Shop account</p>
-        <h1>Welcome back</h1>
-        <p class="intro">Sign in to manage your orders, listings, or assigned workspace.</p>
+        <p class="eyebrow">{{ "Online Shop account" | translate }}</p>
+        <h1>{{ "Welcome back" | translate }}</h1>
+        <p class="intro">{{ "Sign in to manage your orders, listings, or assigned workspace." | translate }}</p>
         <p *ngIf="accessMessage" class="notice" role="status">{{ accessMessage }}</p>
         <p *ngIf="error" class="error" role="alert">{{ error }}</p>
         <form #form="ngForm" (ngSubmit)="submit()">
-          <label for="email">Email address</label>
-          <input id="email" name="email" type="email" [(ngModel)]="email" required email autocomplete="email" placeholder="you@example.com">
-          <label for="password">Password</label>
-          <input id="password" name="password" type="password" [(ngModel)]="password" required minlength="8" autocomplete="current-password" placeholder="Your password">
-          <button class="btn btn-primary" type="submit" [disabled]="form.invalid || submitting">{{ submitting ? 'Signing in…' : 'Sign in' }}</button>
+          <label for="email">{{ "Email address" | translate }}</label>
+          <input id="email" name="email" type="email" [(ngModel)]="email" required email autocomplete="email" [placeholder]='"you@example.com" | translate'>
+          <label for="password">{{ "Password" | translate }}</label>
+          <input id="password" name="password" type="password" [(ngModel)]="password" required minlength="8" autocomplete="current-password" [placeholder]='"Your password" | translate'>
+          <button class="btn btn-primary" type="submit" [disabled]="form.invalid || submitting">{{ submitting ? 'Signing in…' : 'Sign in' | translate }}</button>
         </form>
-        <p class="footer-copy">New to Online Shop? <a routerLink="/register">Create an account</a></p>
+        <p class="footer-copy">{{ "New to Online Shop?" | translate }} <a routerLink="/register">{{ "Create an account" | translate }}</a></p>
       </section>
     </main>
   `,

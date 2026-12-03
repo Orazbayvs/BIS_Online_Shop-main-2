@@ -12,6 +12,7 @@ import {
   ModerationReview,
   ProductSuggestion,
   ReviewStatus,
+  SupportStatistics,
   Category,
   DashboardOverview,
   Order,
@@ -206,6 +207,10 @@ export class ApiService {
 
   markNotificationRead(notificationId: number): Observable<AppNotification> {
     return this.http.patch<AppNotification>(`${this.baseUrl}/notifications/${notificationId}/read/`, {});
+  }
+
+  getSupportStatistics(days: number): Observable<SupportStatistics> {
+    return this.http.get<SupportStatistics>(`${this.baseUrl}/support-tickets/stats/`, { params: this.toParams({ days }) });
   }
 
   getSupportTickets(params?: QueryParams): Observable<Collection<SupportTicket>> {

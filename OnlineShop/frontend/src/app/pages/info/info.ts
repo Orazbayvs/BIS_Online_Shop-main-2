@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -6,17 +7,17 @@ import { Title } from '@angular/platform-browser';
 @Component({
   selector: 'app-info',
   standalone: true,
-  imports: [CommonModule],
+  imports: [TranslatePipe, CommonModule],
   template: `
     <div class="info-page container">
       <div class="content-wrapper fade-in">
-        <h1 class="page-title">{{content.title}}</h1>
-        <div class="info-body" [innerHTML]="content.body"></div>
+        <h1 class="page-title">{{ content.title | translate }}</h1>
+        <div class="info-body" [innerHTML]="content.body | translate"></div>
         
         <div class="faq-list" *ngIf="content.faqs">
           <div class="faq-item" *ngFor="let faq of content.faqs">
-             <h3>{{faq.q}}</h3>
-             <p>{{faq.a}}</p>
+             <h3>{{ faq.q | translate }}</h3>
+             <p>{{ faq.a | translate }}</p>
           </div>
         </div>
       </div>

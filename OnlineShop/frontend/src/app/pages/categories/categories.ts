@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -6,11 +7,11 @@ import { ApiService } from '../../services/api.service';
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [TranslatePipe, CommonModule, RouterLink],
   template: `
     <div class="categories-page container fade-in">
-      <h1 class="page-title">Explore Categories</h1>
-      <p class="subtitle">Find exactly what you are looking for</p>
+      <h1 class="page-title">{{ "Explore Categories" | translate }}</h1>
+      <p class="subtitle">{{ "Find exactly what you are looking for" | translate }}</p>
       
       <div class="grid grid-cols-4">
         <div class="cat-card" *ngFor="let cat of categories" [routerLink]="['/products']" [queryParams]="{category: cat.id}">
@@ -20,7 +21,7 @@ import { ApiService } from '../../services/api.service';
           </div>
           <h3>{{cat.name}}</h3>
           <p>{{cat.description}}</p>
-          <span>View Products <i class="fas fa-arrow-right"></i></span>
+          <span>{{ "View Products" | translate }} <i class="fas fa-arrow-right"></i></span>
         </div>
       </div>
     </div>

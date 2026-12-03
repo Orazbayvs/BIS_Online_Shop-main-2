@@ -1,35 +1,37 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { User, UserRole } from '../../models/api.models';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
+import { LanguageService } from '../../services/language.service';
 import { apiErrorMessage, collectionItems } from '../../utils/http';
 
 @Component({
   selector: 'app-user-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <main class="page container">
-      <header><div><p class="eyebrow">Access management</p><h1>People and roles</h1><p>{{ accessSummary }}</p></div><button type="button" class="btn btn-secondary" (click)="load()" [disabled]="loading">Refresh</button></header>
+      <header><div><p class="eyebrow">{{ "Access management" | translate }}</p><h1>{{ "People and roles" | translate }}</h1><p>{{ accessSummary }}</p></div><button type="button" class="btn btn-secondary" (click)="load()" [disabled]="loading">{{ "Refresh" | translate }}</button></header>
       <section *ngIf="canCreateAccounts" class="create-panel">
-        <h2>Create an operational account</h2>
-        <p>Head Managers can create Buyer, Seller, Sales Manager, Warehouse, and Accountant accounts. Leadership and security roles are assigned only through the protected administrator workflow.</p>
+        <h2>{{ "Create an operational account" | translate }}</h2>
+        <p>{{ "Head Managers can create Buyer, Seller, Sales Manager, Warehouse, and Accountant accounts. Leadership and security roles are assigned only through the protected administrator workflow." | translate }}</p>
         <form #accountForm="ngForm" (ngSubmit)="createAccount()">
-          <label>Email<input name="new-email" type="email" [(ngModel)]="newAccount.email" required email maxlength="254" autocomplete="off"></label>
-          <label>First name<input name="new-first-name" [(ngModel)]="newAccount.first_name" required maxlength="150"></label>
-          <label>Last name<input name="new-last-name" [(ngModel)]="newAccount.last_name" required maxlength="150"></label>
-          <label>Temporary password<input name="new-password" type="password" [(ngModel)]="newAccount.password" required minlength="8" autocomplete="new-password"></label>
-          <label>Role<select name="new-role" [(ngModel)]="newAccount.role" required><option *ngFor="let role of assignableRoles" [ngValue]="role">{{ label(role) }}</option></select></label>
-          <button class="btn btn-primary" type="submit" [disabled]="creating || accountForm.invalid">{{ creating ? 'Creating…' : 'Create account' }}</button>
+          <label>{{ "Email" | translate }}<input name="new-email" type="email" [(ngModel)]="newAccount.email" required email maxlength="254" autocomplete="off"></label>
+          <label>{{ "First name" | translate }}<input name="new-first-name" [(ngModel)]="newAccount.first_name" required maxlength="150"></label>
+          <label>{{ "Last name" | translate }}<input name="new-last-name" [(ngModel)]="newAccount.last_name" required maxlength="150"></label>
+          <label>{{ "Temporary password" | translate }}<input name="new-password" type="password" [(ngModel)]="newAccount.password" required minlength="8" autocomplete="new-password"></label>
+          <label>{{ "Role" | translate }}<select name="new-role" [(ngModel)]="newAccount.role" required><option *ngFor="let role of assignableRoles" [ngValue]="role">{{ label(role) }}</option></select></label>
+          <button class="btn btn-primary" type="submit" [disabled]="creating || accountForm.invalid">{{ creating ? 'Creating…' : 'Create account' | translate }}</button>
         </form>
       </section>
-      <div class="toolbar"><label for="user-search">Find an account</label><input id="user-search" name="user-search" [(ngModel)]="search" placeholder="Name or email"></div>
+      <div class="toolbar"><label for="user-search">{{ "Find an account" | translate }}</label><input id="user-search" name="user-search" [(ngModel)]="search" [placeholder]='"Name or email" | translate'></div>
       <p *ngIf="message" [class.error]="hasError" class="message" role="status">{{ message }}</p>
-      <section *ngIf="loading" class="state">Loading accounts…</section>
-      <section *ngIf="!loading && !hasError && !filteredUsers.length" class="state"><h2>No matching accounts</h2><p>Try a different name or email.</p></section>
-      <section *ngIf="!loading && filteredUsers.length" class="table-wrap"><table><thead><tr><th>Account</th><th>Role</th><th>Status</th><th>Joined</th></tr></thead><tbody><tr *ngFor="let user of filteredUsers"><td><strong>{{ fullName(user) }}</strong><small>{{ user.email }}</small></td><td><ng-container *ngIf="canChangeRole(user); else roleText"><label class="visually-hidden" [for]="'role-' + user.id">Role for {{ user.email }}</label><select [id]="'role-' + user.id" [value]="user.role" (change)="changeRole(user, $event)" [disabled]="pendingId === user.id"><option *ngFor="let role of assignableRoles" [value]="role">{{ label(role) }}</option></select></ng-container><ng-template #roleText>{{ label(user.role) }}</ng-template></td><td><ng-container *ngIf="canToggleStatus(user); else statusText"><button type="button" class="status" [class.inactive]="user.is_active === false" (click)="toggleStatus(user)" [disabled]="pendingId === user.id">{{ user.is_active === false ? 'Inactive — enable' : 'Active — disable' }}</button></ng-container><ng-template #statusText>{{ user.is_active === false ? 'Inactive' : 'Active' }}</ng-template></td><td>{{ user.created_at ? (user.created_at | date:'mediumDate') : '—' }}</td></tr></tbody></table></section>
+      <section *ngIf="loading" class="state">{{ "Loading accounts…" | translate }}</section>
+      <section *ngIf="!loading && !hasError && !filteredUsers.length" class="state"><h2>{{ "No matching accounts" | translate }}</h2><p>{{ "Try a different name or email." | translate }}</p></section>
+      <section *ngIf="!loading && filteredUsers.length" class="table-wrap"><table><thead><tr><th>{{ "Account" | translate }}</th><th>{{ "Role" | translate }}</th><th>{{ "Status" | translate }}</th><th>{{ "Joined" | translate }}</th></tr></thead><tbody><tr *ngFor="let user of filteredUsers"><td><strong>{{ fullName(user) }}</strong><small>{{ user.email }}</small></td><td><ng-container *ngIf="canChangeRole(user); else roleText"><label class="visually-hidden" [for]="'role-' + user.id">{{ "Role for" | translate }} {{ user.email }}</label><select [id]="'role-' + user.id" [value]="user.role" (change)="changeRole(user, $event)" [disabled]="pendingId === user.id"><option *ngFor="let role of assignableRoles" [value]="role">{{ label(role) }}</option></select></ng-container><ng-template #roleText>{{ label(user.role) }}</ng-template></td><td><ng-container *ngIf="canToggleStatus(user); else statusText"><button type="button" class="status" [class.inactive]="user.is_active === false" (click)="toggleStatus(user)" [disabled]="pendingId === user.id">{{ (user.is_active === false ? 'Inactive — enable' : 'Active — disable') | translate }}</button></ng-container><ng-template #statusText>{{ (user.is_active === false ? 'Inactive' : 'Active') | translate }}</ng-template></td><td>{{ user.created_at ? (user.created_at | date:'mediumDate') : '—' }}</td></tr></tbody></table></section>
     </main>
   `,
   styles: [`
@@ -52,6 +54,7 @@ export class UserManagementComponent implements OnInit {
   constructor(
     private readonly api: ApiService,
     private readonly auth: AuthService,
+    private readonly language: LanguageService,
   ) {}
 
   get canManageRoles(): boolean {
@@ -192,7 +195,8 @@ export class UserManagementComponent implements OnInit {
   }
 
   label(role: UserRole): string {
-    return role.replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
+    const label = role.replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
+    return this.language.translate(label);
   }
 
   canChangeRole(user: User): boolean {

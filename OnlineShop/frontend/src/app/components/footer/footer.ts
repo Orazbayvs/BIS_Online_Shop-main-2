@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -5,35 +6,35 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [TranslatePipe, CommonModule, RouterLink],
   template: `
     <footer class="footer">
       <div class="container footer-grid">
         <div class="footer-info">
           <a routerLink="/" class="logo footer-brand">
             <span class="footer-brand-mark">O</span>
-            <span class="footer-brand-text">Online Shop</span>
+            <span class="footer-brand-text">{{ "Online Shop" | translate }}</span>
           </a>
-          <p>Premium electronics, accessories and smart tech for everyday life.</p>
+          <p>{{ "Premium electronics, accessories and smart tech for everyday life." | translate }}</p>
           <div class="social-links">
-            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Online Shop on Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Online Shop on Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-            <a href="https://t.me" target="_blank" rel="noopener noreferrer" aria-label="Online Shop on Telegram"><i class="fab fa-telegram-plane" aria-hidden="true"></i></a>
+            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" [attr.aria-label]='"Online Shop on Facebook" | translate'><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" [attr.aria-label]='"Online Shop on Instagram" | translate'><i class="fab fa-instagram" aria-hidden="true"></i></a>
+            <a href="https://t.me" target="_blank" rel="noopener noreferrer" [attr.aria-label]='"Online Shop on Telegram" | translate'><i class="fab fa-telegram-plane" aria-hidden="true"></i></a>
           </div>
         </div>
 
         <div class="footer-links" *ngFor="let section of footerLinks">
-          <h4>{{section.title}}</h4>
+          <h4>{{ section.title | translate }}</h4>
           <ul>
             <li *ngFor="let link of section.links">
-              <a [routerLink]="['/info', link.type]">{{link.name}}</a>
+              <a [routerLink]="['/info', link.type]">{{ link.name | translate }}</a>
             </li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
         <div class="container">
-          <p>&copy; 2026 Online Shop. All rights reserved.</p>
+          <p>{{ "© 2026 Online Shop. All rights reserved." | translate }}</p>
         </div>
       </div>
     </footer>
@@ -54,7 +55,7 @@ import { RouterLink } from '@angular/router';
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, var(--primary), #d6b58d);
+      background: linear-gradient(135deg, var(--primary), #93c5fd);
       color: var(--secondary);
       font-weight: 800;
     }

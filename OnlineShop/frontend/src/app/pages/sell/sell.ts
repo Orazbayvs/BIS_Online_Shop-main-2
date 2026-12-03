@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,57 +10,57 @@ import { apiErrorMessage } from '../../utils/http';
 @Component({
   selector: 'app-sell',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <div class="sell-page container fade-in">
       <div class="form-container">
-        <h1>Sell a Product</h1>
-        <p>Fill in the details below to list your item on Online Shop</p>
+        <h1>{{ "Sell a Product" | translate }}</h1>
+        <p>{{ "Fill in the details below to list your item on Online Shop" | translate }}</p>
         <p *ngIf="errorMessage" class="form-error" role="alert">{{ errorMessage }}</p>
 
         <form (ngSubmit)="onSubmit()" #sellForm="ngForm">
           <div class="form-group">
-            <label for="name">Product Name</label>
-            <input type="text" id="name" name="name" [(ngModel)]="product.name" required placeholder="e.g. Vintage Camera">
+            <label for="name">{{ "Product Name" | translate }}</label>
+            <input type="text" id="name" name="name" [(ngModel)]="product.name" required [placeholder]='"e.g. Vintage Camera" | translate'>
           </div>
 
           <div class="form-group">
-            <label for="sku">SKU</label>
-            <input type="text" id="sku" name="sku" [(ngModel)]="product.sku" maxlength="30" placeholder="Leave blank to generate automatically">
+            <label for="sku">{{ "SKU" | translate }}</label>
+            <input type="text" id="sku" name="sku" [(ngModel)]="product.sku" maxlength="30" [placeholder]='"Leave blank to generate automatically" | translate'>
           </div>
 
           <div class="form-row">
             <div class="form-group half">
-              <label for="price">Price (KZT)</label>
+              <label for="price">{{ "Price (KZT)" | translate }}</label>
               <input type="number" id="price" name="price" [(ngModel)]="product.price" min="0.01" step="0.01" required>
             </div>
             <div class="form-group half">
-              <label for="stock_qty">Quantity in stock</label>
+              <label for="stock_qty">{{ "Quantity in stock" | translate }}</label>
               <input type="number" id="stock_qty" name="stock_qty" [(ngModel)]="product.stock_qty" min="0" step="1" required>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="category">Category</label>
+            <label for="category">{{ "Category" | translate }}</label>
             <select id="category" name="category" [(ngModel)]="product.category" required>
-              <option value="" disabled selected>Select a category</option>
+              <option value="" disabled selected>{{ "Select a category" | translate }}</option>
               <option *ngFor="let cat of categories" [value]="cat.id">{{cat.name}}</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="description">Description</label>
-            <textarea id="description" name="description" [(ngModel)]="product.description" required rows="4" placeholder="Describe your product..."></textarea>
+            <label for="description">{{ "Description" | translate }}</label>
+            <textarea id="description" name="description" [(ngModel)]="product.description" required rows="4" [placeholder]='"Describe your product..." | translate'></textarea>
           </div>
 
           <div class="form-group">
-            <label for="image_url">Image URL</label>
-            <input type="url" id="image_url" name="image_url" [(ngModel)]="product.image_url" placeholder="Paste an image link here">
-            <small>If empty, a placeholder will be used.</small>
+            <label for="image_url">{{ "Image URL" | translate }}</label>
+            <input type="url" id="image_url" name="image_url" [(ngModel)]="product.image_url" [placeholder]='"Paste an image link here" | translate'>
+            <small>{{ "If empty, a placeholder will be used." | translate }}</small>
           </div>
 
           <button type="submit" class="btn btn-primary btn-lg" [disabled]="!sellForm.form.valid || loading">
-            {{ loading ? 'Publishing...' : 'Publish Product' }}
+            {{ loading ? 'Publishing...' : 'Publish Product' | translate }}
           </button>
         </form>
       </div>

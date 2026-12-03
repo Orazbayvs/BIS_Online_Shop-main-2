@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject, Subscription, catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -13,68 +14,68 @@ type FilterKey = 'search' | 'category' | 'min_price' | 'max_price' | 'min_rating
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [TranslatePipe, CommonModule, FormsModule, RouterLink],
   template: `
     <main class="products-page container">
       <header class="page-header">
         <div>
-          <p class="eyebrow">Online Shop catalogue</p>
-          <h1>Find the right product</h1>
-          <p>Search, compare, and add available products to your cart.</p>
+          <p class="eyebrow">{{ "Online Shop catalogue" | translate }}</p>
+          <h1>{{ "Find the right product" | translate }}</h1>
+          <p>{{ "Search, compare, and add available products to your cart." | translate }}</p>
         </div>
       </header>
 
-      <form class="filters" (ngSubmit)="applyFilters()" aria-label="Catalogue filters">
+      <form class="filters" (ngSubmit)="applyFilters()" [attr.aria-label]='"Catalogue filters" | translate'>
         <label class="search-field">
-          <span>Search</span>
+          <span>{{ "Search" | translate }}</span>
           <input name="search" [(ngModel)]="search" (ngModelChange)="onSearchInput($event)" maxlength="120"
-                 placeholder="Name, description, SKU or category" list="catalogue-suggestions" autocomplete="off">
+                 [placeholder]='"Name, description, SKU or category" | translate' list="catalogue-suggestions" autocomplete="off">
           <datalist id="catalogue-suggestions">
             <option *ngFor="let suggestion of suggestions" [value]="suggestion.name">{{ suggestion.category_name }}</option>
           </datalist>
         </label>
         <label>
-          <span>Category</span>
+          <span>{{ "Category" | translate }}</span>
           <select name="category" [(ngModel)]="selectedCategory">
-            <option value="">All categories</option>
+            <option value="">{{ "All categories" | translate }}</option>
             <option *ngFor="let category of categories" [value]="category.id">{{ category.name }}</option>
           </select>
         </label>
         <label>
-          <span>Sort</span>
+          <span>{{ "Sort" | translate }}</span>
           <select name="ordering" [(ngModel)]="ordering">
             <option *ngFor="let option of sortOptions" [value]="option.value">{{ option.label }}</option>
           </select>
         </label>
         <div class="price">
-          <span>Price, KZT</span>
+          <span>{{ "Price, KZT" | translate }}</span>
           <div>
-            <input name="min_price" type="number" min="0" step="1" [(ngModel)]="minPrice" placeholder="Min" aria-label="Minimum price">
+            <input name="min_price" type="number" min="0" step="1" [(ngModel)]="minPrice" [placeholder]='"Min" | translate' [attr.aria-label]='"Minimum price" | translate'>
             <span aria-hidden="true">–</span>
-            <input name="max_price" type="number" min="0" step="1" [(ngModel)]="maxPrice" placeholder="Max" aria-label="Maximum price">
+            <input name="max_price" type="number" min="0" step="1" [(ngModel)]="maxPrice" [placeholder]='"Max" | translate' [attr.aria-label]='"Maximum price" | translate'>
           </div>
         </div>
         <label>
-          <span>Rating</span>
+          <span>{{ "Rating" | translate }}</span>
           <select name="min_rating" [(ngModel)]="minRating">
-            <option value="">Any rating</option>
-            <option value="4">★ 4 and up</option>
-            <option value="3">★ 3 and up</option>
-            <option value="2">★ 2 and up</option>
+            <option value="">{{ "Any rating" | translate }}</option>
+            <option value="4">{{ "★ 4 and up" | translate }}</option>
+            <option value="3">{{ "★ 3 and up" | translate }}</option>
+            <option value="2">{{ "★ 2 and up" | translate }}</option>
           </select>
         </label>
         <label class="check">
           <input type="checkbox" name="in_stock" [(ngModel)]="inStock">
-          <span>In stock only</span>
+          <span>{{ "In stock only" | translate }}</span>
         </label>
         <div class="filter-actions">
-          <button class="btn btn-primary" type="submit">Apply</button>
-          <button class="btn btn-secondary" type="button" (click)="clearFilters()">Clear</button>
+          <button class="btn btn-primary" type="submit">{{ "Apply" | translate }}</button>
+          <button class="btn btn-secondary" type="button" (click)="clearFilters()">{{ "Clear" | translate }}</button>
         </div>
       </form>
 
       <div class="results-bar" *ngIf="!loading && !error">
-        <p><strong>{{ totalCount }}</strong> {{ totalCount === 1 ? 'product' : 'products' }}<ng-container *ngIf="hasActiveFilters"> match your filters</ng-container></p>
+        <p><strong>{{ totalCount }}</strong> {{ totalCount === 1 ? 'product' : 'products' | translate }}<ng-container *ngIf="hasActiveFilters"> {{ "match your filters" | translate }}</ng-container></p>
         <div class="chips" *ngIf="hasActiveFilters">
           <button *ngFor="let chip of activeChips" type="button" class="chip" (click)="removeChip(chip.key)" [attr.aria-label]="'Remove filter ' + chip.label">
             {{ chip.label }} <i class="fas fa-xmark" aria-hidden="true"></i>
@@ -83,13 +84,13 @@ type FilterKey = 'search' | 'category' | 'min_price' | 'max_price' | 'min_rating
       </div>
 
       <p *ngIf="cartMessage" class="notice" role="status">{{ cartMessage }}</p>
-      <section *ngIf="loading" class="state" aria-live="polite">Loading products…</section>
+      <section *ngIf="loading" class="state" aria-live="polite">{{ "Loading products…" | translate }}</section>
       <section *ngIf="!loading && error" class="state error" role="alert">
         <p>{{ error }}</p>
-        <button class="btn btn-primary" type="button" (click)="loadProducts()">Try again</button>
+        <button class="btn btn-primary" type="button" (click)="loadProducts()">{{ "Try again" | translate }}</button>
       </section>
 
-      <section *ngIf="!loading && !error && products.length" class="product-grid" aria-label="Products">
+      <section *ngIf="!loading && !error && products.length" class="product-grid" [attr.aria-label]='"Products" | translate'>
         <article class="product-card" *ngFor="let product of products">
           <a [routerLink]="['/products', product.id]" class="image-link" [attr.aria-label]="'View ' + product.name">
             <img [src]="product.image_url || fallbackImage" [alt]="product.name" (error)="useFallback(product)">
@@ -101,27 +102,27 @@ type FilterKey = 'search' | 'category' | 'min_price' | 'max_price' | 'min_rating
             <span class="category">{{ product.category_name || categoryName(product.category) }}</span>
             <h2><a [routerLink]="['/products', product.id]">{{ product.name }}</a></h2>
             <p class="rating" [attr.aria-label]="ratingLabel(product)"><span aria-hidden="true">★</span><strong>{{ product.average_rating ?? 0 | number:'1.1-1' }}</strong><span>({{ product.rating_count ?? 0 }})</span></p>
-            <p class="description">{{ product.description || 'Product details are available on its page.' }}</p>
+            <p class="description">{{ product.description || 'Product details are available on its page.' | translate }}</p>
             <div class="card-footer">
               <strong>{{ product.price | number:'1.0-2' }} KZT</strong>
               <button class="btn btn-primary add" type="button" (click)="addToCart(product)" [disabled]="product.stock_qty === 0" [attr.aria-label]="'Add ' + product.name + ' to cart'">
-                <i class="fas fa-cart-plus" aria-hidden="true"></i><span>Add</span>
+                <i class="fas fa-cart-plus" aria-hidden="true"></i><span>{{ "Add" | translate }}</span>
               </button>
             </div>
           </div>
         </article>
       </section>
 
-      <nav *ngIf="!loading && !error && totalPages > 1" class="pager" aria-label="Catalogue pages">
-        <button type="button" class="btn btn-secondary" (click)="goToPage(page - 1)" [disabled]="page <= 1"><i class="fas fa-chevron-left" aria-hidden="true"></i> Previous</button>
+      <nav *ngIf="!loading && !error && totalPages > 1" class="pager" [attr.aria-label]='"Catalogue pages" | translate'>
+        <button type="button" class="btn btn-secondary" (click)="goToPage(page - 1)" [disabled]="page <= 1"><i class="fas fa-chevron-left" aria-hidden="true"></i> {{ "Previous" | translate }}</button>
         <span>Page {{ page }} of {{ totalPages }}</span>
-        <button type="button" class="btn btn-secondary" (click)="goToPage(page + 1)" [disabled]="page >= totalPages">Next <i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn-secondary" (click)="goToPage(page + 1)" [disabled]="page >= totalPages">{{ "Next" | translate }} <i class="fas fa-chevron-right" aria-hidden="true"></i></button>
       </nav>
 
       <section *ngIf="!loading && !error && !products.length" class="state empty">
-        <h2>No products matched those filters</h2>
-        <p>Try a different search term or clear your filters.</p>
-        <button class="btn btn-primary" type="button" (click)="clearFilters()">Show all products</button>
+        <h2>{{ "No products matched those filters" | translate }}</h2>
+        <p>{{ "Try a different search term or clear your filters." | translate }}</p>
+        <button class="btn btn-primary" type="button" (click)="clearFilters()">{{ "Show all products" | translate }}</button>
       </section>
     </main>
   `,
@@ -155,7 +156,7 @@ type FilterKey = 'search' | 'category' | 'min_price' | 'max_price' | 'min_rating
     .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 22px; margin-top: 20px; padding: 0; }
     .product-card { overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
     .product-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); transition: var(--transition); }
-    .image-link { height: 205px; position: relative; background: #f5f1eb; }
+    .image-link { height: 205px; position: relative; background: #f1f5f9; }
     .image-link img { width: 100%; height: 100%; object-fit: cover; }
     .stock { position: absolute; right: 10px; top: 10px; padding: 4px 8px; border-radius: 999px; background: #ecfdf5; color: #166534; font-size: .72rem; font-weight: 800; }
     .stock.low { background: #fffbeb; color: #92400e; }.stock.out { background: #fef2f2; color: #b91c1c; }

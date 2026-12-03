@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 from io import StringIO
 
@@ -764,21 +765,11 @@ class CustomerEngagementAndSupportTests(TestCase):
             {'rating': 5, 'comment': 'Excellent sound quality.'},
             format='json',
         )
-        pending_response = self.client.get(f'/api/products/{self.product.id}/')
-        # Reviews are published only after moderation.
-        self.client.force_authenticate(self.manager)
-        moderated = self.client.patch(
-            f"/api/reviews/{created.data['id']}/moderate/",
-            {'status': 'approved'},
-            format='json',
-        )
         product_response = self.client.get(f'/api/products/{self.product.id}/')
 
         self.assertEqual(created.status_code, 201)
         self.assertEqual(created.data['rating'], 5)
-        self.assertEqual(created.data['status'], 'pending')
-        self.assertEqual(pending_response.data['rating_count'], 0)
-        self.assertEqual(moderated.status_code, 200)
+        self.assertEqual(created.data['status'], 'approved')
         self.assertEqual(product_response.data['average_rating'], 5.0)
         self.assertEqual(product_response.data['rating_count'], 1)
 
@@ -1121,6 +1112,17 @@ class CustomerEngagementAndSupportTests(TestCase):
         self.assertTrue(SecurityAuditLog.objects.filter(
             event_type='support_ticket_updated', target_user=self.buyer,
         ).exists())
+        ticket = SupportTicket.objects.get(pk=ticket_id)
+        first_response_at = ticket.first_response_at
+        self.assertIsNotNone(first_response_at)
+
+        self.client.patch(
+            f'/api/support-tickets/{ticket_id}/',
+            {'response': 'We have confirmed the delivery update.'},
+            format='json',
+        )
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.first_response_at, first_response_at)
 
     def test_security_manager_can_update_support_ticket(self):
         ticket_id = self.create_ticket()
@@ -1183,9 +1185,24 @@ class CustomerEngagementAndSupportTests(TestCase):
             message='A meaningful resolved support message.',
             status=SupportTicket.STATUS_RESOLVED,
         )
+        answered = SupportTicket.objects.create(
+            customer=self.buyer,
+            subject='Answered ticket',
+            message='A support message with a first response.',
+            status=SupportTicket.STATUS_CLOSED,
+            response='We replied to this request.',
+        )
+        replied_at = timezone.now() - timedelta(minutes=15)
+        SupportTicket.objects.filter(pk=answered.pk).update(
+            created_at=replied_at - timedelta(minutes=45),
+            first_response_at=replied_at,
+        )
         self.client.force_authenticate(self.head_manager)
         response = self.client.get('/api/dashboard/overview/')
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data['open_support_tickets'], 2)
+        # Resolved/closed tickets without a reply are not part of the current queue.
+        self.assertEqual(response.data['unanswered_support_tickets'], 2)
+        self.assertEqual(response.data['average_first_response_minutes_last_30_days'], 45.0)
         self.assertEqual(response.data['support_tickets_by_status'][SupportTicket.STATUS_RESOLVED], 1)

@@ -4,7 +4,7 @@
 
 This report maps the automated Django system suites in `configdrf/core/tests.py` and `configdrf/core/tests_features.py` to the project acceptance criteria. Tests run against an isolated database, so they do not change demonstration stock, orders, or customer data.
 
-**Latest verification result (23 November 2026): 91/91 backend tests passed on both SQLite and PostgreSQL 16, and 6/6 Angular unit tests passed** with:
+**Latest verification result (3 December 2026): 98/98 backend tests passed on both SQLite and PostgreSQL 16, and 8/8 Angular unit tests passed.** Local backend command:
 
 ```powershell
 $env:DJANGO_SECRET_KEY = 'a-long-development-only-secret'
@@ -73,16 +73,16 @@ python configdrf/manage.py test core --verbosity 1
 | ST-56 | Security support workflow | Security Manager can securely resolve a ticket. |
 | ST-57 | Support status transition | Invalid ticket lifecycle transition is rejected. |
 | ST-58 | Support input validation | Meaningful subject/message are required. |
-| ST-59 | Support analytics | Head dashboard returns open and per-status support KPIs. |
+| ST-59 | Support analytics | Head dashboard returns active/per-status tickets, all tickets without a reply, and average first-response minutes over 30 days. |
 
 ### Stage 3 additions (`core/tests_features.py`)
 
 | ID | Scenario | Acceptance evidence |
 | --- | --- | --- |
-| ST-60 | Review enters moderation | A new review is `pending`, visible to its author only, and excluded from product rating aggregates. |
+| ST-60 | Automatic review check | Routine review is auto-approved and counted publicly; a review with contact details stays `pending`, visible only to its author, and excluded from rating aggregates. |
 | ST-61 | Review approval | Sales Manager approves; review becomes public, rating counts it, customer is notified, audit is written. |
 | ST-62 | Review rejection | Rejection requires a reason; only the author sees the reason and status. |
-| ST-63 | Edited review re-check | Editing an approved review returns it to `pending`; a cleared comment is saved. |
+| ST-63 | Edited review re-check | Editing re-runs automatic checks: routine edits publish; flagged edits return to `pending`; a cleared comment is saved. |
 | ST-64 | Moderation access | Buyer, Warehouse, Accountant, and Security Manager cannot moderate; Head Manager can. |
 | ST-65 | Moderation KPI | Head dashboard reports the pending-review count. |
 | ST-66 | Accounting summary | Booked sales, collected, refunded, gross receipts, receivables, 12% VAT, average order, method/category/month breakdowns reconcile. |
@@ -102,7 +102,7 @@ python configdrf/manage.py test core --verbosity 1
 | ST-80 | Filter validation | Invalid, negative, reversed price ranges and out-of-range ratings return 400. |
 | ST-81 | Search suggestions | Prefix matches first; inactive products and one-letter queries are excluded. |
 | ST-82 | Login normalisation | Sign-in works with mixed-case e-mail and surrounding spaces. |
-| ST-83 | Moderation regression | The original review/aggregate test now passes through moderation. |
+| ST-83 | Review aggregate regression | The original review/aggregate test verifies a clean auto-approved review updates product ratings. |
 | ST-84 | Customer order filters | Status (incl. comma list), payment method, product search, `#id` search, sorting; another customer's order never matches. |
 | ST-85 | Staff order filters | Total range, customer ID, payment status, empty period, delivery-address search. |
 | ST-86 | Order filter validation | Unknown status/sort, negative or reversed totals, bad or reversed dates, non-numeric customer return 400. |
@@ -111,6 +111,13 @@ python configdrf/manage.py test core --verbosity 1
 | ST-89 | Support filter validation | Customers cannot filter by assignment; invalid status/assignment return 400. |
 | ST-90 | Wishlist filters | Availability, category, text search, price sort; invalid availability returns 400. |
 | ST-91 | Waiting-list status | Default shows waiting + notified and hides alerts the customer removed; `active` / `notified` filters. |
+| ST-92 | Automatic review — routine | A normal review is published immediately and counts in the rating. |
+| ST-93 | Automatic review — risk signals | Links, e-mail, phone numbers, Luhn-valid card numbers, and profanity keep a review pending with the reason; edits are re-checked. |
+| ST-94 | First response time | The first staff reply stores `first_response_at` once; later replies do not change it. |
+| ST-95 | Support KPIs | Average/median first response, average resolution, % within 24 h, resolution rate, active and unanswered queue. |
+| ST-96 | Support breakdowns | By category, by staff member (names only, no e-mail), and per-day trend. |
+| ST-97 | Statistics period | 7 / 30 / 90 days; other values return 400. |
+| ST-98 | Statistics access | Buyer, Warehouse, Accountant denied (403); anonymous 401; Sales/Head/Security Manager and administrator allowed. |
 
 Angular unit tests (`npm test -- --watch=false`) additionally verify that an expired access token is refreshed once and the request is retried with valid header names only, that a still-unauthorised retry does not loop, that a session stays signed in while its refresh token is valid, and that API error messages are shown in full.
 
@@ -135,11 +142,14 @@ Angular unit tests (`npm test -- --watch=false`) additionally verify that an exp
 | UAT-06 | Submit a support request as customer, then sign in as Manager. | Customer sees only own ticket; manager can reply/update status; customer receives an update notification. |
 | UAT-07 | Submit checkout without delivery address or valid safe card metadata. | Clear validation appears and no order is created. |
 | UAT-08 | Sign in as Warehouse Staff. | Stock changes require a reason and eligible orders can be marked Preparing. |
-| UAT-09 | Post a review as a customer, then sign in as Sales Manager → Review moderation. | Review shows "Awaiting moderation" to its author only; after approval it is public and the customer gets a notification. |
+| UAT-09 | Post one routine review and one review containing a contact/link signal as a customer. | Routine review appears immediately; flagged review is private and appears in the Sales Manager moderation queue. |
 | UAT-10 | Sign in as Accountant → Accounting. | Period presets, KPI cards, income statement, breakdowns, ledger, CSV export, and print view work. |
 | UAT-11 | Sign in as Database Administrator → Backups. | A backup can be created and downloaded; other roles cannot open the page or API. |
 | UAT-12 | Use catalogue price/rating/stock filters, sorting, paging, and header suggestions. | Results, counts, chips, and URL update; removing a chip refreshes results. |
 | UAT-13 | Filter My Orders, Support, and Wishlist & waitlist as a customer; filter Store operations orders and the Support desk as Sales Manager. | Lists narrow immediately, show "N … match your filters", Clear restores the full list, and no other customer's records appear. |
+| UAT-14 | Sign in as Sales Manager → Support. Switch the statistics period between 7, 30 and 90 days. | KPI cards, daily chart, category and staff tables update; numbers match the tickets in the list. |
+| UAT-15 | Switch the language to Русский and Қазақша in the header and open Catalog, Cart, Support, and Dashboard. | All visible texts are translated and the choice survives a page reload. |
+| UAT-16 | Run `install-macos-backup-schedule.sh --time 23:15`, then `--status`. | The chosen time is shown; a `scheduled` backup appears on the Backups page after that time. |
 
 ## Known boundaries
 
