@@ -12,13 +12,13 @@
 
 | Student ID | GitHub username | My contribution |
 |---|---|---|
-| 24B031758 | [github username] | Site design (blue theme, header, layout); accounting module (revenue, refunds, VAT, CSV export); GitHub security audit with CodeQL |
-| 24B031779 | [github username] | Review moderation (approve/reject with reason); automatic review checks (links, e-mails, phone and card numbers, bad words) |
-| 24B031670 | [github username] | Database backup and restore (`backup_db`, `restore_db`, Backups page); backups on a schedule at a chosen time |
-| 24B032151 | Orazbayvs | Continuous integration (GitHub Actions: tests on PostgreSQL and SQLite, frontend build); support statistics (response/resolution time, charts); test report |
-| 24B032020 | [github username] | Search and filters for orders, support tickets, wishlist/waiting list and catalogue; multi-language interface (English, Russian, Kazakh) |
+| 24B031758 | Orazbayvs (team account) | **Design and accounting:** blue redesign of the whole site (header, cards, layout); accounting report — revenue, refunds, receivables, VAT, CSV export; GitHub security audit with CodeQL |
+| 24B031779 | Orazbayvs (team account) | **Reviews:** review moderation (approve / reject with a reason); automatic review checks — links, e-mails, phone and card numbers, bad words stay hidden until a manager decides |
+| 24B031670 | Orazbayvs (team account) | **Database and backups:** `backup_db` / `restore_db` commands and the Backups page; backups on a schedule at a chosen time (`--time`, `--keep`, `--status`) |
+| 24B032151 | Orazbayvs | **Testing and integration:** CI in GitHub Actions (tests on PostgreSQL and SQLite, frontend build); support statistics — response and resolution time, charts, categories; test report |
+| 24B032020 | Orazbayvs (team account) | **Search and languages:** search and filters for orders, support tickets, wishlist / waiting list and catalogue; full English, Russian and Kazakh interface |
 
-Until the final, the team pushed through one shared account (`Orazbayvs`). The table above shows who built which part.
+All five members worked on the project equally, each on their own part. The code was pushed through one team account (`Orazbayvs`); the table shows who built which part.
 
 ## What the system does
 
