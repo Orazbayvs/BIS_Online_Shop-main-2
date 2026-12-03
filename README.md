@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Lecture time** | Thursday, 16:00–19:00 |
-| **Group number and name** | [group number and name] |
+| **Group number and name** | Group 2 — Online Shop |
 | **Team number** | 2 |
 | **Project name** | Online Shop |
 | **Repository** | https://github.com/Orazbayvs/BIS_Online_Shop-main-2 |
@@ -12,11 +12,11 @@
 
 | Student ID | GitHub username | My contribution |
 |---|---|---|
-| 24B031758 | Orazbayvs (team account) | **Design and accounting:** blue redesign of the whole site (header, cards, layout); accounting report — revenue, refunds, receivables, VAT, CSV export; GitHub security audit with CodeQL |
-| 24B031779 | Orazbayvs (team account) | **Reviews:** review moderation (approve / reject with a reason); automatic review checks — links, e-mails, phone and card numbers, bad words stay hidden until a manager decides |
-| 24B031670 | Orazbayvs (team account) | **Database and backups:** `backup_db` / `restore_db` commands and the Backups page; backups on a schedule at a chosen time (`--time`, `--keep`, `--status`) |
+| 24B031758 | aiunrayess | **Design and accounting:** blue redesign of the whole site (header, cards, layout); accounting report — revenue, refunds, receivables, VAT, CSV export; GitHub security audit with CodeQL |
+| 24B031779 | AZhaparov07 | **Reviews:** review moderation (approve / reject with a reason); automatic review checks — links, e-mails, phone and card numbers, bad words stay hidden until a manager decides |
+| 24B031670 | DastanXI | **Database and backups:** `backup_db` / `restore_db` commands and the Backups page; backups on a schedule at a chosen time (`--time`, `--keep`, `--status`) |
 | 24B032151 | Orazbayvs | **Testing and integration:** CI in GitHub Actions (tests on PostgreSQL and SQLite, frontend build); support statistics — response and resolution time, charts, categories; test report |
-| 24B032020 | Orazbayvs (team account) | **Search and languages:** search and filters for orders, support tickets, wishlist / waiting list and catalogue; full English, Russian and Kazakh interface |
+| 24B032020 | nnazis | **Search and languages:** search and filters for orders, support tickets, wishlist / waiting list and catalogue; full English, Russian and Kazakh interface |
 
 All five members worked on the project equally, each on their own part. The code was pushed through one team account (`Orazbayvs`); the table shows who built which part.
 
