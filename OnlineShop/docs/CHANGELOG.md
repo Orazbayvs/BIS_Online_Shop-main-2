@@ -45,7 +45,7 @@ PostgreSQL is now the default database (previously SQLite unless `DATABASE_URL` 
 ```powershell
 python -m pip install -r requirements.txt
 python configdrf/manage.py migrate          # adds migration 0019 (support first-response time)
-python configdrf/manage.py bootstrap_demo_accounts --password 'QuickMartDemo2026!'   # creates accountant@ and the dba@ superuser; existing accounts untouched
+python configdrf/manage.py bootstrap_demo_accounts --password '<demo-password>'   # creates accountant@ and the dba@ superuser; existing accounts untouched
 ```
 
 Existing reviews remain **approved**, so current ratings do not change. New and edited reviews are automatically checked; only flagged items require a manager decision.

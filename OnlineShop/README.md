@@ -69,7 +69,7 @@ With Homebrew/Postgres.app the defaults already work: database `onlineshop`, you
 python -m pip install -r requirements.txt
 python configdrf/manage.py migrate
 python configdrf/seed_data.py
-python configdrf/manage.py bootstrap_demo_accounts --password 'QuickMartDemo2026!'
+python configdrf/manage.py bootstrap_demo_accounts --password '<demo-password>'
 python configdrf/manage.py runserver
 python configdrf/manage.py shell -c "from django.db import connection; print(connection.vendor)"   # prints: postgresql
 ```
@@ -88,7 +88,7 @@ Open `http://localhost:4200`. The Angular development proxy sends `/api` request
 
 ## Restore local demo access
 
-The eight role-demo accounts below are active in the supplied local database and use the shared **local-demo-only** password `QuickMartDemo2026!`. Do not use this password outside a classroom/demo environment.
+The eight role-demo accounts below are active in the supplied local database and use one shared **local-demo-only** password that you choose when you run `bootstrap_demo_accounts` (the command asks for it; no password is stored in the repository).
 
 | Role | Email |
 | --- | --- |
@@ -106,7 +106,7 @@ If these accounts are changed later (or to create the Accountant account after u
 ```powershell
 $env:DJANGO_SECRET_KEY = 'your-local-development-secret'
 $env:DJANGO_DEBUG = 'True'
-python configdrf/manage.py bootstrap_demo_accounts --password 'QuickMartDemo2026!' --reset-existing
+python configdrf/manage.py bootstrap_demo_accounts --password '<demo-password>' --reset-existing
 ```
 
 The recovery command intentionally leaves every other pre-existing account untouched. Passwords for older arbitrary accounts cannot be recovered from Django password hashes; reset only the specific account you own if access is required.

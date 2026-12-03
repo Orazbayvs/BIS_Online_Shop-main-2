@@ -550,7 +550,7 @@ class DemoAccountRecoveryTests(TestCase):
         call_command(
             'bootstrap_demo_accounts',
             '--password',
-            'QuickMartDemo2026!',
+            'Recovery-Test-Pass-2026!',
             '--reset-existing',
             stdout=StringIO(),
         )
@@ -560,7 +560,7 @@ class DemoAccountRecoveryTests(TestCase):
         self.assertEqual(account.id, original_id)
         self.assertEqual(account.role, User.ROLE_BUYER)
         self.assertTrue(account.is_active)
-        self.assertTrue(account.check_password('QuickMartDemo2026!'))
+        self.assertTrue(account.check_password('Recovery-Test-Pass-2026!'))
         self.assertEqual(product.owner_id, original_id)
 
 
